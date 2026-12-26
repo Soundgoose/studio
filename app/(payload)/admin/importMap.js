@@ -26,6 +26,7 @@ import { BoldFeatureClient as BoldFeatureClient_e70f5e05f09f93e00b997edb1ef0c864
 import { ItalicFeatureClient as ItalicFeatureClient_e70f5e05f09f93e00b997edb1ef0c864 } from '@payloadcms/richtext-lexical/client'
 import { BrandIcon as BrandIcon_8f07872f3b3df16e30228d25de566b95 } from '../../../payload/components/BrandIcon'
 import { BrandLogo as BrandLogo_c403c2ac45aae66e87f2efb12e3bb4a1 } from '../../../payload/components/BrandLogo'
+import { AdminNavLinks as AdminNavLinks_6989c2b28aaa1ffaed0e1a411d06ffaa } from '../../../payload/components/AdminNavLinks'
 import { DashboardBanner as DashboardBanner_f46f9f30eda18895d5548367bdea6891 } from '../../../payload/components/DashboardBanner'
 import { CollectionCards as CollectionCards_f9c02e79a4aed9a3924487c0cd4cafb1 } from '@payloadcms/next/rsc'
 import { VercelBlobClientUploadHandler as VercelBlobClientUploadHandler_16c82c5e25f430251a3e3ba57219ff4e } from '@payloadcms/storage-vercel-blob/client'
@@ -60,6 +61,7 @@ export const importMap = {
   "@payloadcms/richtext-lexical/client#ItalicFeatureClient": ItalicFeatureClient_e70f5e05f09f93e00b997edb1ef0c864,
   "/payload/components/BrandIcon#BrandIcon": BrandIcon_8f07872f3b3df16e30228d25de566b95,
   "/payload/components/BrandLogo#BrandLogo": BrandLogo_c403c2ac45aae66e87f2efb12e3bb4a1,
+  "/payload/components/AdminNavLinks#AdminNavLinks": AdminNavLinks_6989c2b28aaa1ffaed0e1a411d06ffaa,
   "/payload/components/DashboardBanner#DashboardBanner": DashboardBanner_f46f9f30eda18895d5548367bdea6891,
   "@payloadcms/next/rsc#CollectionCards": CollectionCards_f9c02e79a4aed9a3924487c0cd4cafb1,
   "@payloadcms/storage-vercel-blob/client#VercelBlobClientUploadHandler": VercelBlobClientUploadHandler_16c82c5e25f430251a3e3ba57219ff4e

@@ -192,6 +192,15 @@ html[data-theme="dark"] .nav__link.active {
   background: var(--sg-action);
 }
 
+.sg-admin-nav-extra {
+  margin-top: 1.5rem;
+  padding-top: 1rem;
+  border-top: 1px solid var(--theme-border-color);
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+}
+
 .app-header {
   background: var(--theme-bg);
   border-bottom: 1px solid var(--theme-border-color);

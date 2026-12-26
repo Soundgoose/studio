@@ -25,6 +25,9 @@ export function DashboardBanner() {
         >
           New newsletter
         </Link>
+        <Link href="/attio" className="sg-admin-btn sg-admin-btn--secondary">
+          Attio Lists
+        </Link>
         <Link href="/" className="sg-admin-btn sg-admin-btn--ghost">
           Back to Home
         </Link>

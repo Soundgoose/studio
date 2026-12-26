@@ -42,6 +42,7 @@ export default buildConfig({
         Icon: "/payload/components/BrandIcon#BrandIcon",
       },
       beforeDashboard: ["/payload/components/DashboardBanner#DashboardBanner"],
+      afterNavLinks: ["/payload/components/AdminNavLinks#AdminNavLinks"],
     },
     importMap: {
       baseDir: path.resolve(dirname),
