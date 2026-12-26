@@ -4,17 +4,24 @@ export const postType = defineType({
   name: "post",
   title: "Blog Post",
   type: "document",
+  groups: [
+    { name: "content", title: "Content", default: true },
+    { name: "metadata", title: "Metadata" },
+    { name: "seo", title: "SEO" },
+  ],
   fields: [
     defineField({
       name: "title",
       title: "Title",
       type: "string",
+      group: "content",
       validation: (rule) => rule.required(),
     }),
     defineField({
       name: "slug",
       title: "Slug",
       type: "slug",
+      group: "metadata",
       options: {
         source: "title",
         maxLength: 96,
@@ -25,12 +32,14 @@ export const postType = defineType({
       name: "author",
       title: "Author",
       type: "reference",
+      group: "metadata",
       to: [{ type: "author" }],
     }),
     defineField({
       name: "coverImage",
       title: "Cover Image",
       type: "image",
+      group: "content",
       options: {
         hotspot: true,
       },
@@ -46,12 +55,14 @@ export const postType = defineType({
       name: "categories",
       title: "Categories",
       type: "array",
+      group: "metadata",
       of: [{ type: "reference", to: { type: "category" } }],
     }),
     defineField({
       name: "publishedAt",
       title: "Published at",
       type: "datetime",
+      group: "metadata",
       initialValue: () => new Date().toISOString(),
       validation: (rule) => rule.required(),
     }),
@@ -59,6 +70,7 @@ export const postType = defineType({
       name: "excerpt",
       title: "Excerpt / Summary",
       type: "text",
+      group: "content",
       rows: 3,
       description: "Brief summary used for SEO metadata and card previews",
       validation: (rule) => rule.max(300),
@@ -67,11 +79,13 @@ export const postType = defineType({
       name: "body",
       title: "Body Content",
       type: "blockContent",
+      group: "content",
     }),
     defineField({
       name: "seo",
       title: "SEO Metadata Overrides",
       type: "object",
+      group: "seo",
       fields: [
         {
           name: "metaTitle",

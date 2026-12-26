@@ -1,4 +1,4 @@
-import { defineType, defineArrayMember } from "sanity";
+import { defineType, defineArrayMember, defineField } from "sanity";
 
 export const blockContentType = defineType({
   title: "Block Content",
@@ -27,6 +27,9 @@ export const blockContentType = defineType({
           { title: "Underline", value: "underline" },
           { title: "Strike", value: "strike-through" },
           { title: "Code", value: "code" },
+          { title: "Highlight", value: "highlight" },
+          { title: "Superscript", value: "sup" },
+          { title: "Subscript", value: "sub" },
         ],
         annotations: [
           {
@@ -49,6 +52,19 @@ export const blockContentType = defineType({
                 name: "blank",
                 type: "boolean",
                 initialValue: false,
+              },
+            ],
+          },
+          {
+            title: "Internal Link",
+            name: "internalLink",
+            type: "object",
+            fields: [
+              {
+                title: "Reference",
+                name: "reference",
+                type: "reference",
+                to: [{ type: "post" }, { type: "newsletter" }],
               },
             ],
           },
@@ -79,6 +95,104 @@ export const blockContentType = defineType({
           title: "Caption",
         },
       ],
+    }),
+    defineArrayMember({
+      name: "callout",
+      title: "Callout Box",
+      type: "object",
+      fields: [
+        defineField({
+          name: "tone",
+          title: "Tone",
+          type: "string",
+          options: {
+            list: [
+              { title: "Info", value: "info" },
+              { title: "Tip", value: "tip" },
+              { title: "Warning", value: "warning" },
+              { title: "Note", value: "note" },
+            ],
+            layout: "radio",
+          },
+          initialValue: "info",
+        }),
+        defineField({
+          name: "title",
+          title: "Title (Optional)",
+          type: "string",
+        }),
+        defineField({
+          name: "body",
+          title: "Text",
+          type: "text",
+          rows: 3,
+          validation: (rule) => rule.required(),
+        }),
+      ],
+      preview: {
+        select: { title: "title", subtitle: "body", tone: "tone" },
+        prepare({ title, subtitle, tone }) {
+          return {
+            title: title || `${(tone || "info").toUpperCase()} Callout`,
+            subtitle,
+          };
+        },
+      },
+    }),
+    defineArrayMember({
+      name: "embed",
+      title: "Embed / Video",
+      type: "object",
+      fields: [
+        defineField({
+          name: "url",
+          title: "URL (YouTube, Vimeo, Audio, etc.)",
+          type: "url",
+          validation: (rule) => rule.required().uri({ scheme: ["http", "https"] }),
+        }),
+        defineField({
+          name: "caption",
+          title: "Caption (Optional)",
+          type: "string",
+        }),
+      ],
+      preview: {
+        select: { title: "caption", subtitle: "url" },
+        prepare({ title, subtitle }) {
+          return {
+            title: title || "Embed",
+            subtitle,
+          };
+        },
+      },
+    }),
+    defineArrayMember({
+      name: "divider",
+      title: "Horizontal Divider",
+      type: "object",
+      fields: [
+        defineField({
+          name: "style",
+          title: "Style",
+          type: "string",
+          options: {
+            list: [
+              { title: "Line", value: "line" },
+              { title: "Space", value: "space" },
+            ],
+            layout: "radio",
+          },
+          initialValue: "line",
+        }),
+      ],
+      preview: {
+        select: { style: "style" },
+        prepare({ style }) {
+          return {
+            title: style === "space" ? "Spacer" : "Horizontal Divider",
+          };
+        },
+      },
     }),
   ],
 });

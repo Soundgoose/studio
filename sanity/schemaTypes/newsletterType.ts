@@ -4,23 +4,31 @@ export const newsletterType = defineType({
   name: "newsletter",
   title: "Newsletter Issue",
   type: "document",
+  groups: [
+    { name: "content", title: "Content", default: true },
+    { name: "broadcast", title: "Email & Broadcast" },
+    { name: "seo", title: "SEO & Metadata" },
+  ],
   fields: [
     defineField({
       name: "issueNumber",
       title: "Issue #",
       type: "number",
+      group: "seo",
       validation: (rule) => rule.required().positive().integer(),
     }),
     defineField({
       name: "title",
       title: "Title",
       type: "string",
+      group: "content",
       validation: (rule) => rule.required(),
     }),
     defineField({
       name: "slug",
       title: "Slug",
       type: "slug",
+      group: "seo",
       options: {
         source: "title",
         maxLength: 96,
@@ -31,6 +39,7 @@ export const newsletterType = defineType({
       name: "publishedAt",
       title: "Publish Date",
       type: "datetime",
+      group: "seo",
       initialValue: () => new Date().toISOString(),
       validation: (rule) => rule.required(),
     }),
@@ -38,6 +47,7 @@ export const newsletterType = defineType({
       name: "coverImage",
       title: "Cover Image",
       type: "image",
+      group: "content",
       options: {
         hotspot: true,
       },
@@ -53,6 +63,7 @@ export const newsletterType = defineType({
       name: "metaDescription",
       title: "Meta Description (SEO)",
       type: "text",
+      group: "seo",
       rows: 3,
       description:
         "150-160 character summary of the core value proposition for search snippets.",
@@ -65,6 +76,7 @@ export const newsletterType = defineType({
       name: "author",
       title: "Author / Editor",
       type: "reference",
+      group: "seo",
       to: [{ type: "author" }],
       description: "Author credentials for E-E-A-T and bylines.",
     }),
@@ -72,6 +84,7 @@ export const newsletterType = defineType({
       name: "tldr",
       title: "Part 2: TL;DR / Executive Summary (AEO Focus)",
       type: "array",
+      group: "content",
       of: [{ type: "string" }],
       description:
         "2-3 concise, direct bullet points answering the core question for readers and AI engines.",
@@ -80,6 +93,7 @@ export const newsletterType = defineType({
       name: "personalizedIntro",
       title: "Part 2: Personalized Intro",
       type: "text",
+      group: "content",
       rows: 4,
       description:
         "A brief, human take on a current industry trend, acoustic shift, or first-hand test result.",
@@ -88,6 +102,7 @@ export const newsletterType = defineType({
       name: "fullBody",
       title: "Part 3: Main Feature / Deep Dive",
       type: "blockContent",
+      group: "content",
       description:
         "The core article with H2/H3 subheadings, lists, bold terms, and internal/external links.",
     }),
@@ -95,6 +110,7 @@ export const newsletterType = defineType({
       name: "quickBites",
       title: "Part 4: Quick Bites / Curated Signals",
       type: "array",
+      group: "content",
       of: [
         {
           type: "object",
@@ -136,6 +152,7 @@ export const newsletterType = defineType({
       name: "actionableNextStep",
       title: "Part 5: Actionable Next Step",
       type: "text",
+      group: "content",
       rows: 3,
       description:
         "A single, concrete action item the reader can test or execute this week.",
@@ -144,18 +161,21 @@ export const newsletterType = defineType({
       name: "canonicalCtaLabel",
       title: "Part 5: CTA Button Label",
       type: "string",
+      group: "content",
       initialValue: "Try Sound Goose Canvas",
     }),
     defineField({
       name: "canonicalCtaUrl",
       title: "Part 5: CTA Destination URL",
       type: "string",
+      group: "content",
       initialValue: "/#waitlist",
     }),
     defineField({
       name: "emailSubject",
       title: "Email Subject Line",
       type: "string",
+      group: "broadcast",
       description:
         "The subject line delivered to inboxes (e.g., 'Sound Goose Issue #4: The Future of Spatial Audio')",
       validation: (rule) => rule.required(),
@@ -164,6 +184,7 @@ export const newsletterType = defineType({
       name: "emailExcerpt",
       title: "Partial Email Teaser",
       type: "text",
+      group: "broadcast",
       rows: 5,
       description:
         "The introductory teaser body included in the email before the 'Read More on Sound Goose' button.",
@@ -173,6 +194,7 @@ export const newsletterType = defineType({
       name: "broadcastStatus",
       title: "Broadcast Status",
       type: "string",
+      group: "broadcast",
       options: {
         list: [
           { title: "Draft", value: "draft" },
@@ -187,12 +209,14 @@ export const newsletterType = defineType({
       name: "broadcastSentAt",
       title: "Broadcast Sent At",
       type: "datetime",
+      group: "broadcast",
       readOnly: true,
     }),
     defineField({
       name: "broadcastResendId",
       title: "Resend Broadcast ID",
       type: "string",
+      group: "broadcast",
       readOnly: true,
     }),
   ],
