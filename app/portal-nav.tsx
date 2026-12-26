@@ -4,14 +4,13 @@ import Link from "next/link";
 import Image from "next/image";
 import { usePathname } from "next/navigation";
 import styles from "./portal-nav.module.css";
-import { projectId, dataset } from "../sanity/env";
 
 export function PortalNav() {
   const pathname = usePathname();
   const currentPath = pathname || "/";
 
   const isOverview = currentPath === "/" || currentPath === "";
-  const isContent = currentPath.startsWith("/content");
+  const isAdmin = currentPath.startsWith("/admin");
   const isWaitlist = currentPath.startsWith("/waitlist");
   const isBroadcasts = currentPath.startsWith("/broadcasts");
   const isTelemetry = currentPath.startsWith("/telemetry");
@@ -44,17 +43,9 @@ export function PortalNav() {
             <li>
               <Link
                 href="/admin"
-                className={`${styles.tabLink} ${currentPath.startsWith("/admin") ? styles.tabActive : ""}`}
+                className={`${styles.tabLink} ${isAdmin ? styles.tabActive : ""}`}
               >
                 Payload CMS
-              </Link>
-            </li>
-            <li>
-              <Link
-                href="/content"
-                className={`${styles.tabLink} ${isContent ? styles.tabActive : ""}`}
-              >
-                Sanity (Legacy)
               </Link>
             </li>
             <li>
@@ -88,11 +79,11 @@ export function PortalNav() {
       <div className={styles.rightSection}>
         <div
           className={styles.statusPill}
-          title={`Connected to Sanity project ${projectId} (${dataset})`}
+          title="Payload CMS powered by Neon Postgres & Vercel Blob"
         >
           <span className={styles.statusDot} />
           <span>
-            Sanity: <strong>{projectId}</strong>
+            CMS: <strong>Payload</strong>
           </span>
         </div>
       </div>

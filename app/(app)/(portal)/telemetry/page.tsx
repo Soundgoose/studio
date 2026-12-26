@@ -172,7 +172,7 @@ export default function StudioTelemetryPage() {
               marginBottom: "0.35rem",
             }}
           >
-            Sanity Content Lake Latency
+            Payload / Postgres Latency
           </div>
           <div
             style={{ fontSize: "1.8rem", fontWeight: 700, color: "#10b981" }}
@@ -249,8 +249,8 @@ export default function StudioTelemetryPage() {
         >
           {[
             {
-              name: "Sanity Studio API Engine",
-              endpoint: "https://qcz8ykkg.api.sanity.io",
+              name: "Payload CMS API Engine",
+              endpoint: "/api/posts",
               status: "Operational",
               ping: "38ms",
             },

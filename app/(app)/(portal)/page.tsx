@@ -1,5 +1,4 @@
 import Link from "next/link";
-import { projectId, dataset } from "../../../sanity/env";
 
 export const metadata = {
   title: "Overview | Sound Goose Studio",
@@ -75,23 +74,6 @@ export default function StudioOverviewPage() {
           >
             Open Payload CMS →
           </Link>
-          <Link
-            href="/content"
-            style={{
-              display: "inline-flex",
-              alignItems: "center",
-              gap: "0.4rem",
-              backgroundColor: "#201b18",
-              color: "#d1c7bf",
-              border: "1px solid rgba(255, 255, 255, 0.12)",
-              fontWeight: 500,
-              fontSize: "0.85rem",
-              padding: "0.6rem 1.15rem",
-              borderRadius: "6px",
-            }}
-          >
-            Sanity Studio (Legacy)
-          </Link>
         </div>
       </div>
 
@@ -137,7 +119,7 @@ export default function StudioOverviewPage() {
                 margin: "0 0 0.5rem 0",
               }}
             >
-              Sanity Content
+              Payload CMS
             </h2>
             <p
               style={{
@@ -147,8 +129,8 @@ export default function StudioOverviewPage() {
                 margin: 0,
               }}
             >
-              Structured editorial schema for Liner Notes articles, Weekly
-              Digest editions, and audio media metadata.
+              Structured editorial schema for Blogs, Newsletters, and media
+              assets.
             </p>
           </div>
 
@@ -179,17 +161,17 @@ export default function StudioOverviewPage() {
                   background: "#10b981",
                 }}
               />
-              Active ({projectId})
+              Active (Neon Postgres)
             </span>
             <Link
-              href="/content"
+              href="/admin"
               style={{
                 fontSize: "0.8rem",
                 fontWeight: 600,
                 color: "#c29d74",
               }}
             >
-              Open Studio →
+              Open Admin →
             </Link>
           </div>
         </div>
@@ -487,15 +469,14 @@ export default function StudioOverviewPage() {
                 marginBottom: "0.35rem",
               }}
             >
-              Sanity Content Lake
+              Payload Database &amp; Storage
             </div>
             <div style={{ color: "#9e9188", lineHeight: 1.5 }}>
-              Project: <code>{projectId}</code>
+              Database: <code>Neon Postgres</code>
               <br />
-              Dataset: <code>{dataset}</code>
+              Media: <code>Vercel Blob</code>
               <br />
-              CORS Origins: <code>studio.localhost:3000</code>,{" "}
-              <code>studio.soundgoose.com</code>
+              Admin: <code>/admin</code>
             </div>
           </div>
 
@@ -545,9 +526,9 @@ export default function StudioOverviewPage() {
             <div style={{ color: "#9e9188", lineHeight: 1.5 }}>
               Next.js App: <code>soundgoose-studio</code> (Port 3001)
               <br />
-              Content Studio: <code>/content</code> (Sanity v6 + Vision)
+              CMS Admin: <code>/admin</code> (Payload CMS 3)
               <br />
-              Typegen: <code>pnpm typegen</code>
+              Types: <code>pnpm payload:types</code>
             </div>
           </div>
         </div>

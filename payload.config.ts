@@ -11,6 +11,7 @@ import { Newsletters } from "./payload/collections/Newsletters";
 import { Posts } from "./payload/collections/Posts";
 import { Users } from "./payload/collections/Users";
 import { blogEditor } from "./payload/editor";
+import { migrations } from "./migrations";
 
 const filename = fileURLToPath(import.meta.url);
 const dirname = path.dirname(filename);
@@ -43,6 +44,7 @@ export default buildConfig({
       connectionString,
       max: 5,
     },
+    prodMigrations: migrations,
   }),
   plugins: [
     vercelBlobStorage({

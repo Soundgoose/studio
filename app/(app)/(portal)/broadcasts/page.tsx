@@ -52,13 +52,13 @@ export default function StudioBroadcastsPage() {
               letterSpacing: "-0.02em",
             }}
           >
-            Weekly Digest Broadcasts
+            Newsletter Broadcasts
           </h1>
         </div>
 
         <div style={{ display: "flex", gap: "0.75rem", alignItems: "center" }}>
           <Link
-            href="/content"
+            href="/admin/collections/newsletters"
             style={{
               backgroundColor: "#c29d74",
               color: "#12100e",
@@ -69,7 +69,7 @@ export default function StudioBroadcastsPage() {
               textDecoration: "none",
             }}
           >
-            Compose New Issue in Sanity →
+            Compose New Newsletter →
           </Link>
         </div>
       </div>
@@ -240,7 +240,7 @@ export default function StudioBroadcastsPage() {
             Recent Newsletter Editions
           </div>
           <span style={{ fontSize: "0.75rem", color: "#9e9188" }}>
-            Synchronized with Sanity schema <code>newsletter</code>
+            Synchronized with Payload collection <code>newsletters</code>
           </span>
         </div>
 

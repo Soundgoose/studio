@@ -5,8 +5,8 @@ import { formatSlug } from "../fields/slug";
 export const Posts: CollectionConfig = {
   slug: "posts",
   labels: {
-    singular: "Blog Post",
-    plural: "Blog Posts (Liner Notes)",
+    singular: "Blog",
+    plural: "Blogs",
   },
   admin: {
     group: "Editorial",
