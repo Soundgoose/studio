@@ -21,6 +21,9 @@
     "isolatedModules": true,
     "jsx": "react-jsx",
     "incremental": false,
+    "paths": {
+      "@payload-config": ["./payload.config.ts"]
+    },
     "plugins": [
       {
         "name": "next"

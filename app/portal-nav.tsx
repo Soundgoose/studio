@@ -43,10 +43,18 @@ export function PortalNav() {
             </li>
             <li>
               <Link
+                href="/admin"
+                className={`${styles.tabLink} ${currentPath.startsWith("/admin") ? styles.tabActive : ""}`}
+              >
+                Payload CMS
+              </Link>
+            </li>
+            <li>
+              <Link
                 href="/content"
                 className={`${styles.tabLink} ${isContent ? styles.tabActive : ""}`}
               >
-                Content Studio
+                Sanity (Legacy)
               </Link>
             </li>
             <li>

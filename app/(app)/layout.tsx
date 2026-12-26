@@ -1,7 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { Fraunces, Plus_Jakarta_Sans } from "next/font/google";
-import "./globals.css";
-import "./studio.css";
+import "../globals.css";
+import "../studio.css";
 
 export const viewport: Viewport = {
   width: "device-width",

@@ -8,8 +8,8 @@ import {
   type ReactNode,
 } from "react";
 import dynamic from "next/dynamic";
-import config from "../../../../sanity.config";
-import { projectId } from "../../../../sanity/env";
+import config from "../../../../../sanity.config";
+import { projectId } from "../../../../../sanity/env";
 
 // Dynamic import with SSR disabled to prevent React 19 SSR hydration mismatches
 const NextStudio = dynamic(

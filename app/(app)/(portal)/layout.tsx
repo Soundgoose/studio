@@ -1,4 +1,4 @@
-import { PortalNav } from "../portal-nav";
+import { PortalNav } from "../../portal-nav";
 
 export default function StudioPortalLayout({
   children,

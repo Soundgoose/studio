@@ -5,7 +5,7 @@ import {
   getGatewayConfig,
   sanitizeNextPath,
   verifySessionToken,
-} from "../lib/gateway";
+} from "../../lib/gateway";
 import { AccessClient } from "./access-form";
 
 export const metadata: Metadata = {

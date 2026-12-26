@@ -8,7 +8,7 @@ import {
   sanitizeNextPath,
   SESSION_TTL_SECONDS,
   verifyPasscode,
-} from "../lib/gateway";
+} from "../../lib/gateway";
 
 export interface UnlockState {
   error?: string;

@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { projectId, dataset } from "../../sanity/env";
+import { projectId, dataset } from "../../../sanity/env";
 
 export const metadata = {
   title: "Overview | Sound Goose Studio",
@@ -59,7 +59,7 @@ export default function StudioOverviewPage() {
 
         <div style={{ display: "flex", gap: "0.75rem", alignItems: "center" }}>
           <Link
-            href="/content"
+            href="/admin"
             style={{
               display: "inline-flex",
               alignItems: "center",
@@ -73,12 +73,10 @@ export default function StudioOverviewPage() {
               transition: "opacity 0.15s ease",
             }}
           >
-            Launch Content Studio →
+            Open Payload CMS →
           </Link>
-          <a
-            href="https://sanity.io/manage"
-            target="_blank"
-            rel="noopener noreferrer"
+          <Link
+            href="/content"
             style={{
               display: "inline-flex",
               alignItems: "center",
@@ -92,8 +90,8 @@ export default function StudioOverviewPage() {
               borderRadius: "6px",
             }}
           >
-            Sanity Manage ↗
-          </a>
+            Sanity Studio (Legacy)
+          </Link>
         </div>
       </div>
 
