@@ -55,34 +55,42 @@ export default async function StudioHomePage() {
         display: "flex",
         flexDirection: "column",
         justifyContent: "center",
+        maxWidth: "960px",
         paddingTop: "3rem",
         paddingBottom: "3rem",
       }}
     >
-      <header style={{ marginBottom: "2.5rem" }}>
+      <header
+        style={{
+          marginBottom: "2.5rem",
+          textAlign: "center",
+          display: "flex",
+          flexDirection: "column",
+          alignItems: "center",
+        }}
+      >
         <img
           src="/brand/Logo-Dark.svg"
           alt="Soundgoose"
-          width={180}
-          height={45}
-          style={{ display: "block", height: "40px", width: "auto" }}
+          width={196}
+          height={49}
+          style={{ display: "block", height: "44px", width: "auto" }}
         />
+        <h1
+          className="sg-page-title"
+          style={{ marginTop: "0.9rem", fontSize: "1.75rem" }}
+        >
+          Soundgoose Studio
+        </h1>
         <p
           className="sg-page-subtitle"
-          style={{ marginTop: "0.75rem", fontSize: "1rem" }}
+          style={{ marginTop: "0.4rem", fontSize: "0.95rem" }}
         >
           Internal studio for content, emails, and CRM lists.
         </p>
       </header>
 
-      <section
-        className="sg-grid"
-        aria-label="Studio sections"
-        style={{
-          gridTemplateColumns: "repeat(auto-fit, minmax(260px, 1fr))",
-          gap: "1.25rem",
-        }}
-      >
+      <section className="sg-home-tiles" aria-label="Studio sections">
         <Link href="/admin" className="sg-card sg-card-tinted">
           <div>
             <h2 className="sg-card-title">Blogs &amp; Newsletter</h2>

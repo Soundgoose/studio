@@ -316,6 +316,18 @@ a.sg-card:hover {
   border-color: var(--sg-action-hover);
 }
 
+.sg-home-tiles {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1.25rem;
+}
+
+@media (max-width: 720px) {
+  .sg-home-tiles {
+    grid-template-columns: 1fr;
+  }
+}
+
 @media (max-width: 640px) {
   .sg-page {
     padding: 1.75rem 1rem 3rem;
