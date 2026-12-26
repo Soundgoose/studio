@@ -13,6 +13,7 @@ export const blockContentType = defineType({
         { title: "H1", value: "h1" },
         { title: "H2", value: "h2" },
         { title: "H3", value: "h3" },
+        { title: "H4", value: "h4" },
         { title: "Quote", value: "blockquote" },
       ],
       lists: [
@@ -23,6 +24,8 @@ export const blockContentType = defineType({
         decorators: [
           { title: "Strong", value: "strong" },
           { title: "Emphasis", value: "em" },
+          { title: "Underline", value: "underline" },
+          { title: "Strike", value: "strike-through" },
           { title: "Code", value: "code" },
         ],
         annotations: [
@@ -35,10 +38,30 @@ export const blockContentType = defineType({
                 title: "URL",
                 name: "href",
                 type: "url",
+                validation: (rule) =>
+                  rule.uri({
+                    scheme: ["http", "https", "mailto", "tel"],
+                    allowRelative: true,
+                  }),
+              },
+              {
+                title: "Open in new tab",
+                name: "blank",
+                type: "boolean",
+                initialValue: false,
               },
             ],
           },
         ],
+      },
+    }),
+    defineArrayMember({
+      type: "table",
+    }),
+    defineArrayMember({
+      type: "code",
+      options: {
+        withFilename: true,
       },
     }),
     defineArrayMember({
