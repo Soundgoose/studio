@@ -3,37 +3,30 @@ import Link from "next/link";
 
 export function DashboardBanner() {
   return (
-    <section className="sg-dash-banner">
-      <div className="sg-dash-banner__copy">
-        <span className="sg-dash-banner__eyebrow">Editorial Command</span>
-        <h2 className="sg-dash-banner__title">Sound Goose Content Studio</h2>
-        <p className="sg-dash-banner__subtitle">
-          Draft, review, and publish Blogs and Newsletters with live autosave
-          and Vercel Blob media storage.
+    <section className="sg-admin-banner" aria-label="Quick actions">
+      <div className="sg-admin-banner__copy">
+        <h2 className="sg-admin-banner__title">Blogs &amp; Newsletter</h2>
+        <p className="sg-admin-banner__text">
+          Write drafts with autosave, upload images to Vercel Blob, and publish
+          when ready.
         </p>
       </div>
 
-      <div className="sg-dash-banner__actions">
+      <div className="sg-admin-banner__actions">
         <Link
           href="/admin/collections/posts/create"
-          className="sg-dash-btn sg-dash-btn--primary"
+          className="sg-admin-btn sg-admin-btn--primary"
         >
-          + New Blog
+          New blog
         </Link>
         <Link
           href="/admin/collections/newsletters/create"
-          className="sg-dash-btn sg-dash-btn--secondary"
+          className="sg-admin-btn sg-admin-btn--secondary"
         >
-          + New Newsletter
+          New newsletter
         </Link>
-        <Link
-          href="/admin/collections/media"
-          className="sg-dash-btn sg-dash-btn--ghost"
-        >
-          Media Library
-        </Link>
-        <Link href="/" className="sg-dash-btn sg-dash-btn--ghost">
-          ← Studio Portal
+        <Link href="/" className="sg-admin-btn sg-admin-btn--ghost">
+          Back to Home
         </Link>
       </div>
     </section>

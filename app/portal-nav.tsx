@@ -1,91 +1,63 @@
 "use client";
 
 import Link from "next/link";
-import Image from "next/image";
 import { usePathname } from "next/navigation";
 import styles from "./portal-nav.module.css";
 
-export function PortalNav() {
-  const pathname = usePathname();
-  const currentPath = pathname || "/";
+const NAV_ITEMS = [
+  { href: "/", label: "Home", match: (p: string) => p === "/" },
+  {
+    href: "/admin",
+    label: "Blogs & Newsletter",
+    match: (p: string) => p.startsWith("/admin"),
+  },
+  {
+    href: "/attio",
+    label: "Attio Lists",
+    match: (p: string) => p.startsWith("/attio") || p.startsWith("/waitlist"),
+  },
+  {
+    href: "/broadcasts",
+    label: "Newsletter Emails",
+    match: (p: string) => p.startsWith("/broadcasts"),
+  },
+];
 
-  const isOverview = currentPath === "/" || currentPath === "";
-  const isAdmin = currentPath.startsWith("/admin");
-  const isWaitlist = currentPath.startsWith("/waitlist");
-  const isBroadcasts = currentPath.startsWith("/broadcasts");
-  const isTelemetry = currentPath.startsWith("/telemetry");
+export function PortalNav() {
+  const pathname = usePathname() || "/";
 
   return (
     <header className={styles.navHeader}>
-      <div className={styles.leftSection}>
+      <div className={styles.navInner}>
         <Link href="/" className={styles.brandLockup}>
-          <Image
-            src="/logo.png"
-            alt="Sound Goose"
-            width={110}
-            height={32}
-            style={{ width: "auto", height: "24px" }}
-            priority
+          <img
+            src="/brand/Logo-Light.svg"
+            alt="Soundgoose"
+            width={132}
+            height={26}
+            className={styles.brandLogo}
           />
-          <span className={styles.portalBadge}>Studio Ops</span>
+          <span className={styles.brandLabel}>Studio</span>
         </Link>
 
-        <nav aria-label="Studio Operations Navigation">
+        <nav aria-label="Primary navigation">
           <ul className={styles.tabsList}>
-            <li>
-              <Link
-                href="/"
-                className={`${styles.tabLink} ${isOverview ? styles.tabActive : ""}`}
-              >
-                Overview
-              </Link>
-            </li>
-            <li>
-              <Link
-                href="/admin"
-                className={`${styles.tabLink} ${isAdmin ? styles.tabActive : ""}`}
-              >
-                Payload CMS
-              </Link>
-            </li>
-            <li>
-              <Link
-                href="/waitlist"
-                className={`${styles.tabLink} ${isWaitlist ? styles.tabActive : ""}`}
-              >
-                Waitlist &amp; CRM
-              </Link>
-            </li>
-            <li>
-              <Link
-                href="/broadcasts"
-                className={`${styles.tabLink} ${isBroadcasts ? styles.tabActive : ""}`}
-              >
-                Broadcasts
-              </Link>
-            </li>
-            <li>
-              <Link
-                href="/telemetry"
-                className={`${styles.tabLink} ${isTelemetry ? styles.tabActive : ""}`}
-              >
-                Telemetry
-              </Link>
-            </li>
+            {NAV_ITEMS.map((item) => {
+              const active = item.match(pathname);
+              return (
+                <li key={item.href}>
+                  <Link
+                    href={item.href}
+                    aria-current={active ? "page" : undefined}
+                    className={`${styles.tabLink} ${active ? styles.tabActive : ""}`}
+                  >
+                    {item.label}
+                  </Link>
+                </li>
+              );
+            })}
           </ul>
         </nav>
-      </div>
-
-      <div className={styles.rightSection}>
-        <div
-          className={styles.statusPill}
-          title="Payload CMS powered by Neon Postgres & Vercel Blob"
-        >
-          <span className={styles.statusDot} />
-          <span>
-            CMS: <strong>Payload</strong>
-          </span>
-        </div>
       </div>
     </header>
   );

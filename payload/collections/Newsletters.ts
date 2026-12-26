@@ -9,7 +9,7 @@ export const Newsletters: CollectionConfig = {
     plural: "Newsletters",
   },
   admin: {
-    group: "Editorial",
+    group: "Content",
     useAsTitle: "title",
     defaultColumns: [
       "issueNumber",

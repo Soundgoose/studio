@@ -9,7 +9,7 @@ export const Posts: CollectionConfig = {
     plural: "Blogs",
   },
   admin: {
-    group: "Editorial",
+    group: "Content",
     useAsTitle: "title",
     defaultColumns: ["title", "author", "_status", "publishedAt"],
   },

@@ -4,7 +4,7 @@ import { formatSlug } from "../fields/slug";
 export const Authors: CollectionConfig = {
   slug: "authors",
   admin: {
-    group: "Editorial",
+    group: "People & Setup",
     useAsTitle: "name",
   },
   access: {

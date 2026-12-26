@@ -23,16 +23,15 @@ const plusJakartaSans = Plus_Jakarta_Sans({
 });
 
 export const metadata: Metadata = {
-  title: "Sound Goose Studio | Team Portal",
-  description:
-    "Internal operations and editorial management portal for Sound Goose",
+  title: "Soundgoose Studio",
+  description: "Internal workspace for Blogs, Newsletters, and Attio lists.",
   robots: {
     index: false,
     follow: false,
   },
   icons: {
-    icon: "/logo.png",
-    apple: "/logo.png",
+    icon: "/brand/logomark-light.svg",
+    apple: "/brand/logomark-light.png",
   },
 };
 

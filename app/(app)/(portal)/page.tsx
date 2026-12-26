@@ -1,538 +1,166 @@
 import Link from "next/link";
+import config from "@payload-config";
+import { getPayload } from "payload";
+import { getAttioLists } from "../../lib/attio";
 
 export const metadata = {
-  title: "Overview | Sound Goose Studio",
+  title: "Home | Soundgoose Studio",
 };
 
-export default function StudioOverviewPage() {
+export const dynamic = "force-dynamic";
+
+async function getCounts() {
+  try {
+    const payload = await getPayload({ config });
+    const [blogs, newsletters, media] = await Promise.all([
+      payload.count({ collection: "posts" }),
+      payload.count({ collection: "newsletters" }),
+      payload.count({ collection: "media" }),
+    ]);
+    return {
+      ok: true as const,
+      blogs: blogs.totalDocs,
+      newsletters: newsletters.totalDocs,
+      media: media.totalDocs,
+    };
+  } catch {
+    return { ok: false as const, blogs: null, newsletters: null, media: null };
+  }
+}
+
+export default async function StudioHomePage() {
+  const [counts, attio] = await Promise.all([getCounts(), getAttioLists()]);
+
   return (
-    <div
-      style={{
-        flex: 1,
-        padding: "2.5rem 2rem 4rem 2rem",
-        maxWidth: "1280px",
-        margin: "0 auto",
-        width: "100%",
-        boxSizing: "border-box",
-      }}
-    >
-      {/* Header section */}
-      <div
-        style={{
-          borderBottom: "1px solid rgba(255, 255, 255, 0.08)",
-          paddingBottom: "1.75rem",
-          marginBottom: "2.5rem",
-          display: "flex",
-          justifyContent: "space-between",
-          alignItems: "flex-end",
-          flexWrap: "wrap",
-          gap: "1.25rem",
-        }}
-      >
+    <main className="sg-page">
+      <header className="sg-page-header">
         <div>
-          <div
-            style={{
-              fontSize: "0.72rem",
-              fontWeight: 700,
-              letterSpacing: "0.14em",
-              textTransform: "uppercase",
-              color: "#c29d74",
-              marginBottom: "0.5rem",
-            }}
-          >
-            Internal Operations &amp; Editorial Command
-          </div>
-          <h1
-            style={{
-              fontFamily: "var(--font-display), Georgia, serif",
-              fontSize: "2.1rem",
-              fontWeight: 600,
-              color: "#f5f0eb",
-              margin: 0,
-              letterSpacing: "-0.02em",
-            }}
-          >
-            Sound Goose Studio
-          </h1>
+          <h1 className="sg-page-title">Soundgoose Studio</h1>
+          <p className="sg-page-subtitle">
+            Write blogs, prepare newsletters, and check automated Attio lists.
+          </p>
         </div>
 
-        <div style={{ display: "flex", gap: "0.75rem", alignItems: "center" }}>
+        <div className="sg-actions">
           <Link
-            href="/admin"
-            style={{
-              display: "inline-flex",
-              alignItems: "center",
-              gap: "0.5rem",
-              backgroundColor: "#c29d74",
-              color: "#12100e",
-              fontWeight: 600,
-              fontSize: "0.85rem",
-              padding: "0.6rem 1.15rem",
-              borderRadius: "6px",
-              transition: "opacity 0.15s ease",
-            }}
+            href="/admin/collections/posts/create"
+            className="sg-btn sg-btn-primary"
           >
-            Open Payload CMS →
+            New blog
+          </Link>
+          <Link
+            href="/admin/collections/newsletters/create"
+            className="sg-btn sg-btn-secondary"
+          >
+            New newsletter
           </Link>
         </div>
-      </div>
+      </header>
 
-      {/* KPI & Operations Grid */}
-      <div
-        style={{
-          display: "grid",
-          gridTemplateColumns: "repeat(auto-fit, minmax(280px, 1fr))",
-          gap: "1.5rem",
-          marginBottom: "3rem",
-        }}
-      >
-        {/* Card 1: Content Studio */}
-        <div
-          style={{
-            backgroundColor: "#1a1614",
-            border: "1px solid rgba(255, 255, 255, 0.08)",
-            borderRadius: "10px",
-            padding: "1.5rem",
-            display: "flex",
-            flexDirection: "column",
-            justifyContent: "space-between",
-          }}
-        >
+      <section className="sg-grid" aria-label="Workspace areas">
+        <article className="sg-card">
           <div>
-            <div
-              style={{
-                fontSize: "0.7rem",
-                textTransform: "uppercase",
-                letterSpacing: "0.1em",
-                color: "#c29d74",
-                fontWeight: 700,
-                marginBottom: "0.5rem",
-              }}
-            >
-              Editorial Desk
-            </div>
-            <h2
-              style={{
-                fontSize: "1.25rem",
-                fontWeight: 600,
-                color: "#f5f0eb",
-                margin: "0 0 0.5rem 0",
-              }}
-            >
-              Payload CMS
-            </h2>
-            <p
-              style={{
-                fontSize: "0.82rem",
-                color: "#9e9188",
-                lineHeight: 1.5,
-                margin: 0,
-              }}
-            >
-              Structured editorial schema for Blogs, Newsletters, and media
-              assets.
+            <h2 className="sg-card-title">Blogs</h2>
+            <p className="sg-card-body">
+              Draft and publish articles with headings, images, tables, code,
+              and callout blocks.
             </p>
           </div>
+          <div>
+            {counts.ok && (
+              <div style={{ marginBottom: "0.75rem" }}>
+                <div className="sg-stat-value">{counts.blogs}</div>
+                <div className="sg-stat-label">
+                  {counts.blogs === 1 ? "Blog" : "Blogs"} in database
+                </div>
+              </div>
+            )}
+            <div className="sg-card-footer">
+              <Link href="/admin/collections/posts" className="sg-card-link">
+                Open Blogs
+              </Link>
+              <Link
+                href="/admin/collections/media"
+                className="sg-card-link"
+                style={{ color: "var(--sg-slate)", fontWeight: 500 }}
+              >
+                Media{counts.ok ? ` (${counts.media})` : ""}
+              </Link>
+            </div>
+          </div>
+        </article>
 
-          <div
-            style={{
-              marginTop: "1.5rem",
-              paddingTop: "1rem",
-              borderTop: "1px solid rgba(255, 255, 255, 0.06)",
-              display: "flex",
-              justifyContent: "space-between",
-              alignItems: "center",
-            }}
-          >
-            <span
-              style={{
-                fontSize: "0.78rem",
-                color: "#10b981",
-                display: "flex",
-                alignItems: "center",
-                gap: "0.4rem",
-              }}
-            >
+        <article className="sg-card">
+          <div>
+            <h2 className="sg-card-title">Newsletters</h2>
+            <p className="sg-card-body">
+              Prepare newsletter drafts, track broadcast status, and review past
+              issues.
+            </p>
+          </div>
+          <div>
+            {counts.ok && (
+              <div style={{ marginBottom: "0.75rem" }}>
+                <div className="sg-stat-value">{counts.newsletters}</div>
+                <div className="sg-stat-label">
+                  {counts.newsletters === 1 ? "Newsletter" : "Newsletters"} in
+                  database
+                </div>
+              </div>
+            )}
+            <div className="sg-card-footer">
+              <Link
+                href="/admin/collections/newsletters"
+                className="sg-card-link"
+              >
+                Open Newsletters
+              </Link>
+              <Link
+                href="/broadcasts"
+                className="sg-card-link"
+                style={{ color: "var(--sg-slate)", fontWeight: 500 }}
+              >
+                Email status
+              </Link>
+            </div>
+          </div>
+        </article>
+
+        <article className="sg-card sg-card-tinted">
+          <div>
+            <h2 className="sg-card-title">Attio Lists</h2>
+            <p className="sg-card-body">
+              Check the automated lists synced from your website into Attio.
+            </p>
+          </div>
+          <div>
+            {attio.status === "ok" && (
+              <div style={{ marginBottom: "0.75rem" }}>
+                <div className="sg-stat-value">{attio.lists.length}</div>
+                <div className="sg-stat-label">
+                  {attio.lists.length === 1 ? "List" : "Lists"} connected
+                </div>
+              </div>
+            )}
+            <div className="sg-card-footer">
               <span
-                style={{
-                  width: "6px",
-                  height: "6px",
-                  borderRadius: "50%",
-                  background: "#10b981",
-                }}
-              />
-              Active (Neon Postgres)
-            </span>
-            <Link
-              href="/admin"
-              style={{
-                fontSize: "0.8rem",
-                fontWeight: 600,
-                color: "#c29d74",
-              }}
-            >
-              Open Admin →
-            </Link>
-          </div>
-        </div>
-
-        {/* Card 2: Waitlist & CRM */}
-        <div
-          style={{
-            backgroundColor: "#1a1614",
-            border: "1px solid rgba(255, 255, 255, 0.08)",
-            borderRadius: "10px",
-            padding: "1.5rem",
-            display: "flex",
-            flexDirection: "column",
-            justifyContent: "space-between",
-          }}
-        >
-          <div>
-            <div
-              style={{
-                fontSize: "0.7rem",
-                textTransform: "uppercase",
-                letterSpacing: "0.1em",
-                color: "#c29d74",
-                fontWeight: 700,
-                marginBottom: "0.5rem",
-              }}
-            >
-              Audience Pipeline
-            </div>
-            <h2
-              style={{
-                fontSize: "1.25rem",
-                fontWeight: 600,
-                color: "#f5f0eb",
-                margin: "0 0 0.5rem 0",
-              }}
-            >
-              Waitlist &amp; CRM
-            </h2>
-            <p
-              style={{
-                fontSize: "0.82rem",
-                color: "#9e9188",
-                lineHeight: 1.5,
-                margin: 0,
-              }}
-            >
-              Producer signups, early access cohorts, Attio sync telemetry, and
-              verified email invitations.
-            </p>
-          </div>
-
-          <div
-            style={{
-              marginTop: "1.5rem",
-              paddingTop: "1rem",
-              borderTop: "1px solid rgba(255, 255, 255, 0.06)",
-              display: "flex",
-              justifyContent: "space-between",
-              alignItems: "center",
-            }}
-          >
-            <span style={{ fontSize: "0.78rem", color: "#8f847d" }}>
-              Attio Integration
-            </span>
-            <Link
-              href="/waitlist"
-              style={{
-                fontSize: "0.8rem",
-                fontWeight: 600,
-                color: "#c29d74",
-              }}
-            >
-              View Queue →
-            </Link>
-          </div>
-        </div>
-
-        {/* Card 3: Email Broadcasts */}
-        <div
-          style={{
-            backgroundColor: "#1a1614",
-            border: "1px solid rgba(255, 255, 255, 0.08)",
-            borderRadius: "10px",
-            padding: "1.5rem",
-            display: "flex",
-            flexDirection: "column",
-            justifyContent: "space-between",
-          }}
-        >
-          <div>
-            <div
-              style={{
-                fontSize: "0.7rem",
-                textTransform: "uppercase",
-                letterSpacing: "0.1em",
-                color: "#c29d74",
-                fontWeight: 700,
-                marginBottom: "0.5rem",
-              }}
-            >
-              Direct Messaging
-            </div>
-            <h2
-              style={{
-                fontSize: "1.25rem",
-                fontWeight: 600,
-                color: "#f5f0eb",
-                margin: "0 0 0.5rem 0",
-              }}
-            >
-              Email Broadcasts
-            </h2>
-            <p
-              style={{
-                fontSize: "0.82rem",
-                color: "#9e9188",
-                lineHeight: 1.5,
-                margin: 0,
-              }}
-            >
-              Newsletter delivery engine, subscriber segmentation, open
-              tracking, and HTML delivery previews.
-            </p>
-          </div>
-
-          <div
-            style={{
-              marginTop: "1.5rem",
-              paddingTop: "1rem",
-              borderTop: "1px solid rgba(255, 255, 255, 0.06)",
-              display: "flex",
-              justifyContent: "space-between",
-              alignItems: "center",
-            }}
-          >
-            <span style={{ fontSize: "0.78rem", color: "#8f847d" }}>
-              Resend Delivery
-            </span>
-            <Link
-              href="/broadcasts"
-              style={{
-                fontSize: "0.8rem",
-                fontWeight: 600,
-                color: "#c29d74",
-              }}
-            >
-              Manage Campaigns →
-            </Link>
-          </div>
-        </div>
-
-        {/* Card 4: Audio Telemetry */}
-        <div
-          style={{
-            backgroundColor: "#1a1614",
-            border: "1px solid rgba(255, 255, 255, 0.08)",
-            borderRadius: "10px",
-            padding: "1.5rem",
-            display: "flex",
-            flexDirection: "column",
-            justifyContent: "space-between",
-          }}
-        >
-          <div>
-            <div
-              style={{
-                fontSize: "0.7rem",
-                textTransform: "uppercase",
-                letterSpacing: "0.1em",
-                color: "#c29d74",
-                fontWeight: 700,
-                marginBottom: "0.5rem",
-              }}
-            >
-              Core Engine
-            </div>
-            <h2
-              style={{
-                fontSize: "1.25rem",
-                fontWeight: 600,
-                color: "#f5f0eb",
-                margin: "0 0 0.5rem 0",
-              }}
-            >
-              Audio Telemetry
-            </h2>
-            <p
-              style={{
-                fontSize: "0.82rem",
-                color: "#9e9188",
-                lineHeight: 1.5,
-                margin: 0,
-              }}
-            >
-              Stem separation engine status, pipeline latency, audio compression
-              health, and model performance.
-            </p>
-          </div>
-
-          <div
-            style={{
-              marginTop: "1.5rem",
-              paddingTop: "1rem",
-              borderTop: "1px solid rgba(255, 255, 255, 0.06)",
-              display: "flex",
-              justifyContent: "space-between",
-              alignItems: "center",
-            }}
-          >
-            <span
-              style={{
-                fontSize: "0.78rem",
-                color: "#10b981",
-                display: "flex",
-                alignItems: "center",
-                gap: "0.4rem",
-              }}
-            >
-              <span
-                style={{
-                  width: "6px",
-                  height: "6px",
-                  borderRadius: "50%",
-                  background: "#10b981",
-                }}
-              />
-              Nominal
-            </span>
-            <Link
-              href="/telemetry"
-              style={{
-                fontSize: "0.8rem",
-                fontWeight: 600,
-                color: "#c29d74",
-              }}
-            >
-              View Telemetry →
-            </Link>
-          </div>
-        </div>
-      </div>
-
-      {/* Integration & Operational Health Details */}
-      <div
-        style={{
-          backgroundColor: "#171412",
-          border: "1px solid rgba(255, 255, 255, 0.08)",
-          borderRadius: "10px",
-          padding: "1.75rem",
-        }}
-      >
-        <h3
-          style={{
-            fontSize: "1rem",
-            fontWeight: 600,
-            color: "#f5f0eb",
-            margin: "0 0 1rem 0",
-            display: "flex",
-            alignItems: "center",
-            gap: "0.5rem",
-          }}
-        >
-          <span
-            style={{
-              width: "8px",
-              height: "8px",
-              borderRadius: "50%",
-              background: "#10b981",
-            }}
-          />
-          Connected Operational Services
-        </h3>
-
-        <div
-          style={{
-            display: "grid",
-            gridTemplateColumns: "repeat(auto-fit, minmax(260px, 1fr))",
-            gap: "1.25rem",
-            fontSize: "0.82rem",
-          }}
-        >
-          <div
-            style={{
-              padding: "1rem",
-              backgroundColor: "#1f1a17",
-              borderRadius: "8px",
-              border: "1px solid rgba(255, 255, 255, 0.05)",
-            }}
-          >
-            <div
-              style={{
-                fontWeight: 600,
-                color: "#f5f0eb",
-                marginBottom: "0.35rem",
-              }}
-            >
-              Payload Database &amp; Storage
-            </div>
-            <div style={{ color: "#9e9188", lineHeight: 1.5 }}>
-              Database: <code>Neon Postgres</code>
-              <br />
-              Media: <code>Vercel Blob</code>
-              <br />
-              Admin: <code>/admin</code>
+                className={`sg-badge ${
+                  attio.status === "ok" ? "sg-badge-approved" : "sg-badge-review"
+                }`}
+              >
+                {attio.status === "ok"
+                  ? "Connected"
+                  : attio.status === "missing_key"
+                    ? "Needs API key"
+                    : "Connection error"}
+              </span>
+              <Link href="/attio" className="sg-card-link">
+                View lists
+              </Link>
             </div>
           </div>
-
-          <div
-            style={{
-              padding: "1rem",
-              backgroundColor: "#1f1a17",
-              borderRadius: "8px",
-              border: "1px solid rgba(255, 255, 255, 0.05)",
-            }}
-          >
-            <div
-              style={{
-                fontWeight: 600,
-                color: "#f5f0eb",
-                marginBottom: "0.35rem",
-              }}
-            >
-              Team Access Perimeter
-            </div>
-            <div style={{ color: "#9e9188", lineHeight: 1.5 }}>
-              Domain: <code>studio.soundgoose.com</code>
-              <br />
-              Gate: Passcode session cookie (7 days)
-              <br />
-              Public site: <code>soundgoose.com</code> (isolated)
-            </div>
-          </div>
-
-          <div
-            style={{
-              padding: "1rem",
-              backgroundColor: "#1f1a17",
-              borderRadius: "8px",
-              border: "1px solid rgba(255, 255, 255, 0.05)",
-            }}
-          >
-            <div
-              style={{
-                fontWeight: 600,
-                color: "#f5f0eb",
-                marginBottom: "0.35rem",
-              }}
-            >
-              Studio Architecture
-            </div>
-            <div style={{ color: "#9e9188", lineHeight: 1.5 }}>
-              Next.js App: <code>soundgoose-studio</code> (Port 3001)
-              <br />
-              CMS Admin: <code>/admin</code> (Payload CMS 3)
-              <br />
-              Types: <code>pnpm payload:types</code>
-            </div>
-          </div>
-        </div>
-      </div>
-    </div>
+        </article>
+      </section>
+    </main>
   );
 }

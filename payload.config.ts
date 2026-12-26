@@ -25,14 +25,14 @@ const connectionString =
 export default buildConfig({
   admin: {
     user: Users.slug,
-    theme: "dark",
+    theme: "light",
     meta: {
-      titleSuffix: " | Sound Goose Studio",
+      titleSuffix: " | Soundgoose",
       icons: [
         {
           rel: "icon",
-          type: "image/png",
-          url: "/logo.png",
+          type: "image/svg+xml",
+          url: "/brand/logomark-light.svg",
         },
       ],
     },
