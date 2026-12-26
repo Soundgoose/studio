@@ -4,162 +4,121 @@ import { getPayload } from "payload";
 import { getAttioLists } from "../../lib/attio";
 
 export const metadata = {
-  title: "Home | Soundgoose Studio",
+  title: "Soundgoose Studio",
 };
 
 export const dynamic = "force-dynamic";
 
-async function getCounts() {
+async function getContentCounts() {
   try {
     const payload = await getPayload({ config });
-    const [blogs, newsletters, media] = await Promise.all([
+    const [blogs, newsletters] = await Promise.all([
       payload.count({ collection: "posts" }),
       payload.count({ collection: "newsletters" }),
-      payload.count({ collection: "media" }),
     ]);
     return {
       ok: true as const,
       blogs: blogs.totalDocs,
       newsletters: newsletters.totalDocs,
-      media: media.totalDocs,
     };
   } catch {
-    return { ok: false as const, blogs: null, newsletters: null, media: null };
+    return { ok: false as const, blogs: 0, newsletters: 0 };
   }
 }
 
 export default async function StudioHomePage() {
-  const [counts, attio] = await Promise.all([getCounts(), getAttioLists()]);
+  const [counts, attio] = await Promise.all([
+    getContentCounts(),
+    getAttioLists(),
+  ]);
+
+  const emailSubtitle = counts.ok
+    ? `${counts.newsletters} ${counts.newsletters === 1 ? "newsletter" : "newsletters"} tracked`
+    : "Newsletter broadcasts and status";
+
+  const cmsSubtitle = counts.ok
+    ? `${counts.blogs} ${counts.blogs === 1 ? "blog" : "blogs"}, ${counts.newsletters} ${counts.newsletters === 1 ? "newsletter" : "newsletters"}`
+    : "Write and publish blogs and newsletters";
+
+  const attioSubtitle =
+    attio.status === "ok"
+      ? `${attio.lists.length} ${attio.lists.length === 1 ? "list" : "lists"} connected`
+      : attio.status === "missing_key"
+        ? "Connect ATTIO_API_KEY to view lists"
+        : "Connection error";
 
   return (
-    <main className="sg-page">
-      <header className="sg-page-header">
-        <div>
-          <h1 className="sg-page-title">Soundgoose Studio</h1>
-          <p className="sg-page-subtitle">
-            Write blogs, prepare newsletters, and check automated Attio lists.
-          </p>
-        </div>
-
-        <div className="sg-actions">
-          <Link
-            href="/admin/collections/posts/create"
-            className="sg-btn sg-btn-primary"
-          >
-            New blog
-          </Link>
-          <Link
-            href="/admin/collections/newsletters/create"
-            className="sg-btn sg-btn-secondary"
-          >
-            New newsletter
-          </Link>
-        </div>
+    <main
+      className="sg-page"
+      style={{
+        minHeight: "100vh",
+        display: "flex",
+        flexDirection: "column",
+        justifyContent: "center",
+        paddingTop: "3rem",
+        paddingBottom: "3rem",
+      }}
+    >
+      <header style={{ marginBottom: "2.5rem" }}>
+        <img
+          src="/brand/Logo-Dark.svg"
+          alt="Soundgoose"
+          width={180}
+          height={45}
+          style={{ display: "block", height: "40px", width: "auto" }}
+        />
+        <p
+          className="sg-page-subtitle"
+          style={{ marginTop: "0.75rem", fontSize: "1rem" }}
+        >
+          Internal studio for content, emails, and CRM lists.
+        </p>
       </header>
 
-      <section className="sg-grid" aria-label="Workspace areas">
-        <article className="sg-card">
+      <section
+        className="sg-grid"
+        aria-label="Studio sections"
+        style={{
+          gridTemplateColumns: "repeat(auto-fit, minmax(260px, 1fr))",
+          gap: "1.25rem",
+        }}
+      >
+        <Link href="/admin" className="sg-card sg-card-tinted">
           <div>
-            <h2 className="sg-card-title">Blogs</h2>
-            <p className="sg-card-body">
-              Draft and publish articles with headings, images, tables, code,
-              and callout blocks.
-            </p>
+            <h2 className="sg-card-title">Blogs &amp; Newsletter</h2>
+            <p className="sg-card-body">{cmsSubtitle}</p>
           </div>
-          <div>
-            {counts.ok && (
-              <div style={{ marginBottom: "0.75rem" }}>
-                <div className="sg-stat-value">{counts.blogs}</div>
-                <div className="sg-stat-label">
-                  {counts.blogs === 1 ? "Blog" : "Blogs"} in database
-                </div>
-              </div>
-            )}
-            <div className="sg-card-footer">
-              <Link href="/admin/collections/posts" className="sg-card-link">
-                Open Blogs
-              </Link>
-              <Link
-                href="/admin/collections/media"
-                className="sg-card-link"
-                style={{ color: "var(--sg-slate)", fontWeight: 500 }}
-              >
-                Media{counts.ok ? ` (${counts.media})` : ""}
-              </Link>
-            </div>
+          <div className="sg-card-footer">
+            <span className="sg-card-link">Open editor</span>
           </div>
-        </article>
+        </Link>
 
-        <article className="sg-card">
+        <Link href="/broadcasts" className="sg-card">
           <div>
-            <h2 className="sg-card-title">Newsletters</h2>
-            <p className="sg-card-body">
-              Prepare newsletter drafts, track broadcast status, and review past
-              issues.
-            </p>
+            <h2 className="sg-card-title">Emails</h2>
+            <p className="sg-card-body">{emailSubtitle}</p>
           </div>
-          <div>
-            {counts.ok && (
-              <div style={{ marginBottom: "0.75rem" }}>
-                <div className="sg-stat-value">{counts.newsletters}</div>
-                <div className="sg-stat-label">
-                  {counts.newsletters === 1 ? "Newsletter" : "Newsletters"} in
-                  database
-                </div>
-              </div>
-            )}
-            <div className="sg-card-footer">
-              <Link
-                href="/admin/collections/newsletters"
-                className="sg-card-link"
-              >
-                Open Newsletters
-              </Link>
-              <Link
-                href="/broadcasts"
-                className="sg-card-link"
-                style={{ color: "var(--sg-slate)", fontWeight: 500 }}
-              >
-                Email status
-              </Link>
-            </div>
+          <div className="sg-card-footer">
+            <span className="sg-card-link">View emails</span>
           </div>
-        </article>
+        </Link>
 
-        <article className="sg-card sg-card-tinted">
+        <Link href="/attio" className="sg-card">
           <div>
-            <h2 className="sg-card-title">Attio Lists</h2>
-            <p className="sg-card-body">
-              Check the automated lists synced from your website into Attio.
-            </p>
+            <h2 className="sg-card-title">Attio CRM</h2>
+            <p className="sg-card-body">{attioSubtitle}</p>
           </div>
-          <div>
-            {attio.status === "ok" && (
-              <div style={{ marginBottom: "0.75rem" }}>
-                <div className="sg-stat-value">{attio.lists.length}</div>
-                <div className="sg-stat-label">
-                  {attio.lists.length === 1 ? "List" : "Lists"} connected
-                </div>
-              </div>
-            )}
-            <div className="sg-card-footer">
-              <span
-                className={`sg-badge ${
-                  attio.status === "ok" ? "sg-badge-approved" : "sg-badge-review"
-                }`}
-              >
-                {attio.status === "ok"
-                  ? "Connected"
-                  : attio.status === "missing_key"
-                    ? "Needs API key"
-                    : "Connection error"}
-              </span>
-              <Link href="/attio" className="sg-card-link">
-                View lists
-              </Link>
-            </div>
+          <div className="sg-card-footer">
+            <span
+              className={`sg-badge ${
+                attio.status === "ok" ? "sg-badge-approved" : "sg-badge-review"
+              }`}
+            >
+              {attio.status === "ok" ? "Connected" : "Setup needed"}
+            </span>
+            <span className="sg-card-link">Open lists</span>
           </div>
-        </article>
+        </Link>
       </section>
     </main>
   );

@@ -103,6 +103,12 @@
   flex-direction: column;
   justify-content: space-between;
   gap: 1.25rem;
+  transition: border-color 0.15s ease, background-color 0.15s ease;
+}
+
+a.sg-card:hover {
+  border-color: var(--sg-action);
+  background: var(--sg-glacier);
 }
 
 .sg-card-tinted {

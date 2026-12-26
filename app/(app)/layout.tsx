@@ -30,8 +30,8 @@ export const metadata: Metadata = {
     follow: false,
   },
   icons: {
-    icon: "/brand/logomark-light.svg",
-    apple: "/brand/logomark-light.png",
+    icon: "/brand/logomark-dark.svg",
+    apple: "/brand/logomark-dark.png",
   },
 };
 

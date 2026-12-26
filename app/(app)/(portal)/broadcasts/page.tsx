@@ -48,7 +48,14 @@ export default async function NewsletterEmailsPage() {
     <main className="sg-page">
       <header className="sg-page-header">
         <div>
-          <h1 className="sg-page-title">Newsletter Emails</h1>
+          <Link
+            href="/"
+            className="sg-card-link"
+            style={{ display: "inline-block", marginBottom: "0.75rem" }}
+          >
+            ← Home
+          </Link>
+          <h1 className="sg-page-title">Emails</h1>
           <p className="sg-page-subtitle">
             Track broadcast status for newsletters saved in Blogs &amp;
             Newsletter.

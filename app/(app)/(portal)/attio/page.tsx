@@ -35,7 +35,14 @@ export default async function AttioListsPage({ searchParams }: AttioPageProps) {
       <main className="sg-page">
         <header className="sg-page-header">
           <div>
-            <h1 className="sg-page-title">Attio Lists</h1>
+            <Link
+              href="/"
+              className="sg-card-link"
+              style={{ display: "inline-block", marginBottom: "0.75rem" }}
+            >
+              ← Home
+            </Link>
+            <h1 className="sg-page-title">Attio CRM</h1>
             <p className="sg-page-subtitle">
               All automated lists from your Attio workspace appear here once
               connected.
@@ -115,7 +122,14 @@ export default async function AttioListsPage({ searchParams }: AttioPageProps) {
       <main className="sg-page">
         <header className="sg-page-header">
           <div>
-            <h1 className="sg-page-title">Attio Lists</h1>
+            <Link
+              href="/"
+              className="sg-card-link"
+              style={{ display: "inline-block", marginBottom: "0.75rem" }}
+            >
+              ← Home
+            </Link>
+            <h1 className="sg-page-title">Attio CRM</h1>
             <p className="sg-page-subtitle">
               All automated lists from your Attio workspace.
             </p>
@@ -151,7 +165,14 @@ export default async function AttioListsPage({ searchParams }: AttioPageProps) {
     <main className="sg-page">
       <header className="sg-page-header">
         <div>
-          <h1 className="sg-page-title">Attio Lists</h1>
+          <Link
+            href="/"
+            className="sg-card-link"
+            style={{ display: "inline-block", marginBottom: "0.75rem" }}
+          >
+            ← Home
+          </Link>
+          <h1 className="sg-page-title">Attio CRM</h1>
           <p className="sg-page-subtitle">
             {lists.length} {lists.length === 1 ? "list" : "lists"} synced
             directly from your Attio workspace. Any new list you create in Attio

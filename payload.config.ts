@@ -32,7 +32,7 @@ export default buildConfig({
         {
           rel: "icon",
           type: "image/svg+xml",
-          url: "/brand/logomark-light.svg",
+          url: "/brand/logomark-dark.svg",
         },
       ],
     },
