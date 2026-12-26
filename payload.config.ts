@@ -25,8 +25,23 @@ const connectionString =
 export default buildConfig({
   admin: {
     user: Users.slug,
+    theme: "dark",
     meta: {
       titleSuffix: " | Sound Goose Studio",
+      icons: [
+        {
+          rel: "icon",
+          type: "image/png",
+          url: "/logo.png",
+        },
+      ],
+    },
+    components: {
+      graphics: {
+        Logo: "/payload/components/BrandLogo#BrandLogo",
+        Icon: "/payload/components/BrandIcon#BrandIcon",
+      },
+      beforeDashboard: ["/payload/components/DashboardBanner#DashboardBanner"],
     },
     importMap: {
       baseDir: path.resolve(dirname),
