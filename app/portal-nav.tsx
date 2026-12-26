@@ -16,15 +16,6 @@ export function PortalNav() {
   const isBroadcasts = currentPath.startsWith("/broadcasts");
   const isTelemetry = currentPath.startsWith("/telemetry");
 
-  async function handleLockSession() {
-    try {
-      await fetch("/api/studio/auth", { method: "DELETE" });
-      window.location.href = "/";
-    } catch {
-      window.location.reload();
-    }
-  }
-
   return (
     <header className={styles.navHeader}>
       <div className={styles.leftSection}>
@@ -96,27 +87,6 @@ export function PortalNav() {
             Sanity: <strong>{projectId}</strong>
           </span>
         </div>
-
-        <button
-          onClick={handleLockSession}
-          className={styles.lockBtn}
-          title="End session and return to passcode gate"
-        >
-          <svg
-            width="13"
-            height="13"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="2"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-          >
-            <rect x="3" y="11" width="18" height="11" rx="2" ry="2" />
-            <path d="M7 11V7a5 5 0 0 1 10 0v4" />
-          </svg>
-          Lock Session
-        </button>
       </div>
     </header>
   );
