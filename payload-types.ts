@@ -255,7 +255,7 @@ export interface Newsletter {
   title: string;
   coverImage?: (number | null) | Media;
   /**
-   * 2–3 concise bullet points answering the core question for readers and AI engines.
+   * 2–3 concise bullet points covering the core takeaway.
    */
   tldr?:
     | {
@@ -264,7 +264,7 @@ export interface Newsletter {
       }[]
     | null;
   /**
-   * Brief human take on a current industry trend, acoustic shift, or first-hand test result.
+   * Short editorial lead-in for this issue.
    */
   personalizedIntro?: string | null;
   fullBody?: {

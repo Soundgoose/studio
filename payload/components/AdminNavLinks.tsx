@@ -6,7 +6,7 @@ export function AdminNavLinks() {
     <div className="sg-admin-nav-extra">
       <div className="nav-group__label">Studio</div>
       <Link href="/" className="nav__link">
-        Home
+        Overview
       </Link>
       <Link href="/broadcasts" className="nav__link">
         Emails

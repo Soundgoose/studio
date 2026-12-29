@@ -7,8 +7,7 @@ export function DashboardBanner() {
       <div className="sg-admin-banner__copy">
         <h2 className="sg-admin-banner__title">Blogs &amp; Newsletter</h2>
         <p className="sg-admin-banner__text">
-          Write drafts with autosave, upload images to Vercel Blob, and publish
-          when ready.
+          Draft, edit, and publish articles and newsletters.
         </p>
       </div>
 
@@ -26,10 +25,10 @@ export function DashboardBanner() {
           New newsletter
         </Link>
         <Link href="/attio" className="sg-admin-btn sg-admin-btn--secondary">
-          Attio Lists
+          Attio CRM
         </Link>
         <Link href="/" className="sg-admin-btn sg-admin-btn--ghost">
-          Back to Home
+          Overview
         </Link>
       </div>
     </section>

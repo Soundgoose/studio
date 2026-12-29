@@ -1,7 +1,8 @@
 import { LOGO_BASE64 } from "../logo-base64";
 
 export interface NewsletterEmailData {
-  issueNumber: number;
+  contentType?: "newsletter" | "blog";
+  issueNumber?: number;
   title: string;
   slug: string;
   emailExcerpt: string;
@@ -11,8 +12,18 @@ export interface NewsletterEmailData {
   unsubscribeUrl?: string;
 }
 
+function escapeHtml(text: string): string {
+  return text
+    .replaceAll("&", "&amp;")
+    .replaceAll("<", "&lt;")
+    .replaceAll(">", "&gt;")
+    .replaceAll('"', "&quot;")
+    .replaceAll("'", "&#39;");
+}
+
 export function generateNewsletterEmailHtml({
-  issueNumber,
+  contentType = "newsletter",
+  issueNumber = 1,
   title,
   slug,
   emailExcerpt,
@@ -21,8 +32,22 @@ export function generateNewsletterEmailHtml({
   baseUrl = "https://soundgoose.com",
   unsubscribeUrl = "https://soundgoose.com/unsubscribe",
 }: NewsletterEmailData): string {
-  const readMoreUrl = `${baseUrl}/newsletter/${slug}?utm_source=newsletter&utm_medium=email&utm_campaign=issue-${issueNumber}`;
-  const archiveUrl = `${baseUrl}/newsletter?utm_source=newsletter&utm_medium=email&utm_campaign=archive`;
+  const isBlog = contentType === "blog";
+  const safeTitle = escapeHtml(title);
+  const safeExcerpt = escapeHtml(emailExcerpt);
+  const readMoreUrl = isBlog
+    ? `${baseUrl}/blog/${encodeURIComponent(slug)}?utm_source=email&utm_medium=email&utm_campaign=blog-${encodeURIComponent(slug)}`
+    : `${baseUrl}/newsletter/${encodeURIComponent(slug)}?utm_source=newsletter&utm_medium=email&utm_campaign=issue-${issueNumber}`;
+  const archiveUrl = isBlog
+    ? `${baseUrl}/blog?utm_source=email&utm_medium=email&utm_campaign=archive`
+    : `${baseUrl}/newsletter?utm_source=newsletter&utm_medium=email&utm_campaign=archive`;
+  const badgeText = isBlog ? "Blog" : `Issue #${issueNumber}`;
+  const ctaText = isBlog
+    ? "Read Full Post on Sound Goose &rarr;"
+    : "Read Full Deep Dive on Sound Goose &rarr;";
+  const pageTitle = isBlog
+    ? `Sound Goose: ${safeTitle}`
+    : `Sound Goose Dispatch: Issue #${issueNumber}`;
 
   const tldrHtml =
     tldr && tldr.length > 0
@@ -36,7 +61,8 @@ export function generateNewsletterEmailHtml({
               <ul style="margin: 0; padding-left: 18px; color: #2B1D16; font-size: 14px; line-height: 22px;">
                 ${tldr
                   .map(
-                    (point) => `<li style="margin-bottom: 4px;">${point}</li>`,
+                    (point) =>
+                      `<li style="margin-bottom: 4px;">${escapeHtml(point)}</li>`,
                   )
                   .join("")}
               </ul>
@@ -55,7 +81,7 @@ export function generateNewsletterEmailHtml({
                 Actionable Next Step for This Week
               </div>
               <div style="font-size: 13px; line-height: 20px; color: #2B1D16;">
-                ${actionableNextStep}
+                ${escapeHtml(actionableNextStep)}
               </div>
             </td>
           </tr>
@@ -68,7 +94,7 @@ export function generateNewsletterEmailHtml({
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Sound Goose Dispatch: Issue #${issueNumber}</title>
+  <title>${pageTitle}</title>
   <style>
     @import url('https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap');
     body, table, td, p, h1, h2 {
@@ -109,7 +135,7 @@ export function generateNewsletterEmailHtml({
             </td>
             <td style="text-align: right; vertical-align: middle;">
               <span style="font-size: 12px; font-weight: 700; color: #40271E; background-color: #EDE2D6; padding: 4px 10px; border-radius: 4px; text-transform: uppercase; letter-spacing: 0.05em;">
-                Issue #${issueNumber}
+                ${badgeText}
               </span>
             </td>
           </tr>
@@ -121,7 +147,7 @@ export function generateNewsletterEmailHtml({
     <tr>
       <td style="padding: 32px 32px 28px 32px;">
         <h1 class="headline-font" style="margin: 0 0 18px 0; font-family: 'Fraunces', Georgia, serif; font-size: 22px; line-height: 30px; font-weight: 700; color: #40271E; letter-spacing: -0.02em;">
-          ${title}
+          ${safeTitle}
         </h1>
 
         <!-- Part 2: Hook / Executive Summary -->
@@ -129,7 +155,7 @@ export function generateNewsletterEmailHtml({
 
         <!-- Part 3: Deep Dive Teaser -->
         <div style="margin: 0 0 24px 0; font-size: 15px; line-height: 25px; color: #2B1D16; white-space: pre-line;">
-          ${emailExcerpt}
+          ${safeExcerpt}
         </div>
 
         <!-- Read More Button (Drives traffic to website for SEO & full content) -->
@@ -141,7 +167,7 @@ export function generateNewsletterEmailHtml({
                 target="_blank" 
                 style="display: inline-block; padding: 13px 26px; font-size: 14px; font-weight: 600; color: #FFFFFF; text-decoration: none; border-radius: 6px; letter-spacing: 0.01em;"
               >
-                Read Full Deep Dive on Sound Goose &rarr;
+                ${ctaText}
               </a>
             </td>
           </tr>

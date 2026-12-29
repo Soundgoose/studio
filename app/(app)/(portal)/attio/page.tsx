@@ -6,7 +6,7 @@ import {
 } from "../../../lib/attio";
 
 export const metadata = {
-  title: "Attio Lists | Soundgoose Studio",
+  title: "Attio CRM | Soundgoose Studio",
 };
 
 export const dynamic = "force-dynamic";
@@ -35,18 +35,8 @@ export default async function AttioListsPage({ searchParams }: AttioPageProps) {
       <main className="sg-page">
         <header className="sg-page-header">
           <div>
-            <Link
-              href="/"
-              className="sg-card-link"
-              style={{ display: "inline-block", marginBottom: "0.75rem" }}
-            >
-              ← Home
-            </Link>
             <h1 className="sg-page-title">Attio CRM</h1>
-            <p className="sg-page-subtitle">
-              All automated lists from your Attio workspace appear here once
-              connected.
-            </p>
+            <p className="sg-page-subtitle">Workspace lists from Attio.</p>
           </div>
           <div className="sg-actions">
             <a
@@ -62,43 +52,25 @@ export default async function AttioListsPage({ searchParams }: AttioPageProps) {
 
         <section className="sg-card sg-card-tinted">
           <div>
-            <h2 className="sg-card-title">Connect Attio to load your lists</h2>
-            <p className="sg-card-body" style={{ marginBottom: "1rem" }}>
-              This project does not have{" "}
-              <code className="sg-code">ATTIO_API_KEY</code> set on Vercel yet.
-              As soon as you add it, Studio automatically fetches every list in
-              Attio (new lists appear here without any code changes).
+            <h2 className="sg-card-title">Connect Attio</h2>
+            <p className="sg-card-body sg-card-body-spaced">
+              Set <code className="sg-code">ATTIO_API_KEY</code> to load your
+              Attio lists here.
             </p>
-            <ol
-              style={{
-                paddingLeft: "1.25rem",
-                display: "flex",
-                flexDirection: "column",
-                gap: "0.55rem",
-                fontSize: "0.9rem",
-                color: "var(--sg-navy)",
-                lineHeight: 1.5,
-              }}
-            >
+            <ol className="sg-steps">
               <li>
                 In Attio, open{" "}
                 <strong>Workspace Settings → Developers → API Keys</strong> and
-                copy or create a token with{" "}
+                create a token with{" "}
                 <code className="sg-code">list_configuration:read</code> and{" "}
-                <code className="sg-code">list_entry:read</code> scopes.
+                <code className="sg-code">list_entry:read</code>.
               </li>
               <li>
-                In Vercel, open{" "}
-                <strong>
-                  soundgoose-studio → Settings → Environment Variables
-                </strong>{" "}
-                and add <code className="sg-code">ATTIO_API_KEY</code> for{" "}
-                <strong>Production</strong> and <strong>Preview</strong>.
+                In Vercel, add <code className="sg-code">ATTIO_API_KEY</code> to{" "}
+                <strong>Production</strong> and <strong>Preview</strong>{" "}
+                environment variables.
               </li>
-              <li>
-                Redeploy the latest build (or push a change). Every list created
-                or automated in Attio will show up here immediately.
-              </li>
+              <li>Redeploy.</li>
             </ol>
           </div>
           <div className="sg-card-footer">
@@ -122,17 +94,8 @@ export default async function AttioListsPage({ searchParams }: AttioPageProps) {
       <main className="sg-page">
         <header className="sg-page-header">
           <div>
-            <Link
-              href="/"
-              className="sg-card-link"
-              style={{ display: "inline-block", marginBottom: "0.75rem" }}
-            >
-              ← Home
-            </Link>
             <h1 className="sg-page-title">Attio CRM</h1>
-            <p className="sg-page-subtitle">
-              All automated lists from your Attio workspace.
-            </p>
+            <p className="sg-page-subtitle">Workspace lists from Attio.</p>
           </div>
         </header>
 
@@ -150,9 +113,7 @@ export default async function AttioListsPage({ searchParams }: AttioPageProps) {
   const { lists } = listsResult;
   const preferredSlug = process.env.ATTIO_WAITLIST_LIST_SLUG?.trim();
   const activeList =
-    lists.find(
-      (l) => l.apiSlug === params.list || l.id === params.list,
-    ) ||
+    lists.find((l) => l.apiSlug === params.list || l.id === params.list) ||
     lists.find((l) => preferredSlug && l.apiSlug === preferredSlug) ||
     lists[0] ||
     null;
@@ -165,18 +126,10 @@ export default async function AttioListsPage({ searchParams }: AttioPageProps) {
     <main className="sg-page">
       <header className="sg-page-header">
         <div>
-          <Link
-            href="/"
-            className="sg-card-link"
-            style={{ display: "inline-block", marginBottom: "0.75rem" }}
-          >
-            ← Home
-          </Link>
           <h1 className="sg-page-title">Attio CRM</h1>
           <p className="sg-page-subtitle">
-            {lists.length} {lists.length === 1 ? "list" : "lists"} synced
-            directly from your Attio workspace. Any new list you create in Attio
-            appears here automatically.
+            {lists.length} {lists.length === 1 ? "list" : "lists"} synced from
+            Attio.
           </p>
         </div>
         <div className="sg-actions">
@@ -193,19 +146,14 @@ export default async function AttioListsPage({ searchParams }: AttioPageProps) {
 
       {lists.length === 0 ? (
         <section className="sg-empty">
-          <h2 className="sg-empty-title">No lists found in Attio</h2>
+          <h2 className="sg-empty-title">No lists found</h2>
           <p className="sg-empty-body">
-            Your Attio key connected, but this workspace has no lists visible to
-            the token yet.
+            The token connected, but no Attio lists are visible to it.
           </p>
         </section>
       ) : (
         <>
-          <section
-            className="sg-grid"
-            aria-label="All Attio lists"
-            style={{ marginBottom: "2rem" }}
-          >
+          <section className="sg-grid" aria-label="Attio lists">
             {lists.map((list) => {
               const isSelected = activeList?.id === list.id;
               const slugOrId = list.apiSlug || list.id;
@@ -213,10 +161,9 @@ export default async function AttioListsPage({ searchParams }: AttioPageProps) {
                 <Link
                   key={list.id}
                   href={`/attio?list=${encodeURIComponent(slugOrId)}`}
-                  className={`sg-card ${isSelected ? "sg-card-tinted" : ""}`}
-                  style={{
-                    borderColor: isSelected ? "var(--sg-action)" : undefined,
-                  }}
+                  className={`sg-card ${
+                    isSelected ? "sg-card-tinted sg-card-selected" : ""
+                  }`}
                 >
                   <div>
                     <h2 className="sg-card-title">{list.name}</h2>
@@ -256,17 +203,9 @@ export default async function AttioListsPage({ searchParams }: AttioPageProps) {
             <section className="sg-table-wrap">
               <div className="sg-table-head-bar">
                 <div>
-                  <strong style={{ color: "var(--sg-navy)" }}>
-                    {activeList.name}
-                  </strong>
+                  <strong className="sg-table-title">{activeList.name}</strong>
                   {activeList.apiSlug && (
-                    <span
-                      style={{
-                        marginLeft: "0.6rem",
-                        fontSize: "0.8rem",
-                        color: "var(--sg-slate)",
-                      }}
-                    >
+                    <span className="sg-table-slug">
                       <code className="sg-code">{activeList.apiSlug}</code>
                     </span>
                   )}
@@ -279,14 +218,7 @@ export default async function AttioListsPage({ searchParams }: AttioPageProps) {
               </div>
 
               {entriesResult.entries.length === 0 ? (
-                <div
-                  style={{
-                    padding: "2rem 1.25rem",
-                    color: "var(--sg-slate)",
-                  }}
-                >
-                  No entries in this list yet.
-                </div>
+                <div className="sg-table-empty">No entries yet.</div>
               ) : (
                 <div className="sg-table-scroll">
                   <table className="sg-table">
@@ -307,7 +239,7 @@ export default async function AttioListsPage({ searchParams }: AttioPageProps) {
                         <tr key={entry.entryId}>
                           {entriesResult.columns.length > 0 ? (
                             entriesResult.columns.map((col) => (
-                              <td key={col}>{entry.values[col] || ""}</td>
+                              <td key={col}>{entry.values[col] || "—"}</td>
                             ))
                           ) : (
                             <td>
@@ -316,13 +248,8 @@ export default async function AttioListsPage({ searchParams }: AttioPageProps) {
                               </code>
                             </td>
                           )}
-                          <td
-                            style={{
-                              whiteSpace: "nowrap",
-                              color: "var(--sg-slate)",
-                            }}
-                          >
-                            {formatDate(entry.createdAt)}
+                          <td className="sg-nowrap sg-text-muted">
+                            {formatDate(entry.createdAt) || "—"}
                           </td>
                         </tr>
                       ))}

@@ -1,10 +1,13 @@
+import { StudioNav } from "../../components/studio-nav";
+
 export default function StudioPortalLayout({
   children,
 }: {
   children: React.ReactNode;
 }) {
   return (
-    <div style={{ display: "flex", flexDirection: "column", minHeight: "100vh" }}>
+    <div className="sg-portal-shell">
+      <StudioNav />
       {children}
     </div>
   );

@@ -1,145 +1,220 @@
 import Link from "next/link";
 import config from "@payload-config";
 import { getPayload } from "payload";
+import { getEmailEnvStatus } from "../../../lib/email-config";
+import { EmailSender, type SendableItem } from "./email-sender";
 
 export const metadata = {
-  title: "Newsletter Emails | Soundgoose Studio",
+  title: "Emails | Soundgoose Studio",
 };
 
 export const dynamic = "force-dynamic";
 
-function statusBadgeClass(status: string | null | undefined): string {
-  if (status === "sent") return "sg-badge sg-badge-approved";
-  if (status === "ready") return "sg-badge sg-badge-review";
-  return "sg-badge sg-badge-neutral";
+function newsletterStatus(status: string | null | undefined): {
+  label: string;
+  tone: "approved" | "review" | "neutral";
+} {
+  if (status === "sent") return { label: "Sent", tone: "approved" };
+  if (status === "ready") return { label: "Ready", tone: "review" };
+  return { label: "Draft", tone: "neutral" };
 }
 
-function statusLabel(status: string | null | undefined): string {
-  if (status === "sent") return "Sent";
-  if (status === "ready") return "In Review";
-  return "Draft";
-}
+export default async function EmailsPage() {
+  const emailEnv = getEmailEnvStatus();
 
-export default async function NewsletterEmailsPage() {
-  let newsletters: Array<{
-    id: string | number;
-    issueNumber: number;
-    title: string;
-    broadcastStatus?: string | null;
-    emailSubject?: string | null;
-    publishedAt?: string | null;
-  }> = [];
+  let newsletters: SendableItem[] = [];
+  let blogs: SendableItem[] = [];
   let loadError: string | null = null;
 
   try {
     const payload = await getPayload({ config });
-    const res = await payload.find({
-      collection: "newsletters",
-      sort: "-issueNumber",
-      limit: 50,
+    const [newsletterRes, blogRes] = await Promise.all([
+      payload.find({
+        collection: "newsletters",
+        sort: "-issueNumber",
+        limit: 50,
+      }),
+      payload.find({
+        collection: "posts",
+        sort: "-updatedAt",
+        limit: 50,
+      }),
+    ]);
+
+    newsletters = newsletterRes.docs.map((item) => {
+      const status = newsletterStatus(item.broadcastStatus);
+      return {
+        id: String(item.id),
+        contentType: "newsletter",
+        title: item.title,
+        slug: item.slug,
+        issueNumber: item.issueNumber,
+        subject:
+          item.emailSubject ||
+          `Sound Goose Issue #${item.issueNumber}: ${item.title}`,
+        excerpt: item.emailExcerpt || "",
+        statusLabel: status.label,
+        statusTone: status.tone,
+        editHref: `/admin/collections/newsletters/${item.id}`,
+      };
     });
-    newsletters = res.docs;
+
+    blogs = blogRes.docs.map((post) => ({
+      id: String(post.id),
+      contentType: "blog",
+      title: post.title,
+      slug: post.slug,
+      subject: post.title,
+      excerpt: post.excerpt || "",
+      statusLabel: post._status === "published" ? "Published" : "Draft",
+      statusTone: post._status === "published" ? "approved" : "neutral",
+      editHref: `/admin/collections/posts/${post.id}`,
+    }));
   } catch (err) {
     loadError =
-      err instanceof Error ? err.message : "Could not load newsletters.";
+      err instanceof Error ? err.message : "Could not load content from Payload.";
   }
+
+  const setupItems = [
+    {
+      name: "RESEND_API_KEY",
+      detail: "Primary delivery for test sends and broadcasts.",
+      ready: emailEnv.resendApiKey,
+      required: true,
+    },
+    {
+      name: "RESEND_AUDIENCE_ID",
+      detail: "Audience list ID used when broadcasting to subscribers.",
+      ready: emailEnv.resendAudienceId,
+      required: true,
+    },
+    {
+      name: "EMAIL_FROM_ADDRESS",
+      detail: `Sender address (currently ${emailEnv.fromAddress}).`,
+      ready: true,
+      required: false,
+    },
+    {
+      name: "PURELYMAIL_USER / PURELYMAIL_PASSWORD",
+      detail: `Optional SMTP fallback for test sends (${emailEnv.smtpHost}).`,
+      ready: emailEnv.smtpConfigured,
+      required: false,
+    },
+  ];
 
   return (
     <main className="sg-page">
       <header className="sg-page-header">
         <div>
-          <Link
-            href="/"
-            className="sg-card-link"
-            style={{ display: "inline-block", marginBottom: "0.75rem" }}
-          >
-            ← Home
-          </Link>
           <h1 className="sg-page-title">Emails</h1>
           <p className="sg-page-subtitle">
-            Track broadcast status for newsletters saved in Blogs &amp;
-            Newsletter.
+            Mail setup and sending for blogs and newsletters. Edit content in
+            Payload.
           </p>
         </div>
         <div className="sg-actions">
-          <Link
-            href="/admin/collections/newsletters/create"
-            className="sg-btn sg-btn-primary"
+          <span
+            className={`sg-badge ${
+              emailEnv.canBroadcast
+                ? "sg-badge-approved"
+                : emailEnv.canTestSend
+                  ? "sg-badge-review"
+                  : "sg-badge-neutral"
+            }`}
           >
-            New newsletter
+            {emailEnv.providerLabel}
+          </span>
+          <Link
+            href="/admin/collections/newsletters"
+            className="sg-btn sg-btn-secondary"
+          >
+            Open in Payload
           </Link>
         </div>
       </header>
 
-      {loadError ? (
-        <section className="sg-empty">
-          <h2 className="sg-empty-title">Could not load newsletters</h2>
-          <p className="sg-empty-body">{loadError}</p>
-        </section>
-      ) : newsletters.length === 0 ? (
-        <section className="sg-empty">
-          <h2 className="sg-empty-title">No newsletters yet</h2>
-          <p className="sg-empty-body">
-            Create your first newsletter in Blogs &amp; Newsletter to see its
-            subject line and send status here.
-          </p>
-          <Link
-            href="/admin/collections/newsletters/create"
-            className="sg-btn sg-btn-primary"
-          >
-            Create first newsletter
-          </Link>
-        </section>
-      ) : (
-        <section className="sg-table-wrap">
+      <div className="sg-emails-stack">
+        {loadError ? (
+          <section className="sg-empty">
+            <h2 className="sg-empty-title">Could not load content</h2>
+            <p className="sg-empty-body">{loadError}</p>
+          </section>
+        ) : (
+          <EmailSender
+            newsletters={newsletters}
+            blogs={blogs}
+            canTestSend={emailEnv.canTestSend}
+            canBroadcast={emailEnv.canBroadcast}
+            fromAddress={emailEnv.fromAddress}
+          />
+        )}
+
+        <section className="sg-table-wrap" aria-label="Mail setup">
           <div className="sg-table-head-bar">
-            <strong style={{ color: "var(--sg-navy)" }}>
-              Newsletters ({newsletters.length})
-            </strong>
-            <span style={{ fontSize: "0.82rem", color: "var(--sg-slate)" }}>
-              Delivery via Resend (SMTP fallback)
+            <strong className="sg-table-title">Mail setup</strong>
+            <span className="sg-table-meta">
+              Environment configuration (values hidden)
             </span>
           </div>
-
           <div className="sg-table-scroll">
             <table className="sg-table">
               <thead>
                 <tr>
-                  <th>Issue</th>
-                  <th>Title</th>
-                  <th>Email subject</th>
+                  <th>Variable</th>
+                  <th>Purpose</th>
                   <th>Status</th>
-                  <th>Action</th>
                 </tr>
               </thead>
               <tbody>
-                {newsletters.map((item) => (
-                  <tr key={item.id}>
-                    <td style={{ fontWeight: 600 }}>#{item.issueNumber}</td>
-                    <td>{item.title}</td>
-                    <td style={{ color: "var(--sg-slate)" }}>
-                      {item.emailSubject || ""}
+                {setupItems.map((row) => (
+                  <tr key={row.name}>
+                    <td className="sg-nowrap">
+                      <code className="sg-code">{row.name}</code>
                     </td>
+                    <td className="sg-text-muted">{row.detail}</td>
                     <td>
-                      <span className={statusBadgeClass(item.broadcastStatus)}>
-                        {statusLabel(item.broadcastStatus)}
-                      </span>
-                    </td>
-                    <td>
-                      <Link
-                        href={`/admin/collections/newsletters/${item.id}`}
-                        className="sg-card-link"
+                      <span
+                        className={`sg-badge ${
+                          row.ready
+                            ? "sg-badge-approved"
+                            : row.required
+                              ? "sg-badge-review"
+                              : "sg-badge-neutral"
+                        }`}
                       >
-                        Edit
-                      </Link>
+                        {row.ready
+                          ? "Configured"
+                          : row.required
+                            ? "Missing"
+                            : "Optional"}
+                      </span>
                     </td>
                   </tr>
                 ))}
               </tbody>
             </table>
           </div>
+          {!emailEnv.canBroadcast && (
+            <div className="sg-setup-steps">
+              <ol className="sg-steps">
+                <li>
+                  Verify your sending domain in Resend and create an API key
+                  with sending access.
+                </li>
+                <li>
+                  Create a Resend Audience for subscribers and copy its{" "}
+                  <code className="sg-code">audienceId</code>.
+                </li>
+                <li>
+                  Add <code className="sg-code">RESEND_API_KEY</code> and{" "}
+                  <code className="sg-code">RESEND_AUDIENCE_ID</code> in Vercel
+                  (or <code className="sg-code">.env.local</code>) and redeploy.
+                </li>
+              </ol>
+            </div>
+          )}
         </section>
-      )}
+      </div>
     </main>
   );
 }

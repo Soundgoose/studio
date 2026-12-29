@@ -58,10 +58,9 @@ export const Newsletters: CollectionConfig = {
             {
               name: "tldr",
               type: "array",
-              label: "Part 2: TL;DR / Executive Summary (AEO Focus)",
+              label: "TL;DR Summary",
               admin: {
-                description:
-                  "2–3 concise bullet points answering the core question for readers and AI engines.",
+                description: "2–3 concise bullet points covering the core takeaway.",
               },
               fields: [
                 {
@@ -74,22 +73,21 @@ export const Newsletters: CollectionConfig = {
             {
               name: "personalizedIntro",
               type: "textarea",
-              label: "Part 2: Personalized Intro",
+              label: "Intro",
               admin: {
-                description:
-                  "Brief human take on a current industry trend, acoustic shift, or first-hand test result.",
+                description: "Short editorial lead-in for this issue.",
               },
             },
             {
               name: "fullBody",
               type: "richText",
-              label: "Part 3: Main Feature / Deep Dive",
+              label: "Main Feature",
               editor: blogEditor,
             },
             {
               name: "quickBites",
               type: "array",
-              label: "Part 4: Quick Bites / Curated Signals",
+              label: "Quick Bites",
               labels: {
                 singular: "Signal",
                 plural: "Signals",
@@ -122,7 +120,7 @@ export const Newsletters: CollectionConfig = {
             {
               name: "actionableNextStep",
               type: "textarea",
-              label: "Part 5: Actionable Next Step",
+              label: "Next Step",
             },
             {
               type: "row",
