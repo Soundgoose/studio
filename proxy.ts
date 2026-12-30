@@ -9,6 +9,26 @@ const PUBLIC_PATHS = [
   "/logo.png",
 ];
 
+const PUBLIC_READ_API_PREFIXES = [
+  "/api/posts",
+  "/api/newsletters",
+  "/api/authors",
+  "/api/categories",
+  "/api/media",
+];
+
+function isPublicCmsRead(method: string, pathname: string): boolean {
+  if (method !== "GET" && method !== "HEAD") {
+    return false;
+  }
+  if (/\/versions(?:\/|$)/.test(pathname)) {
+    return false;
+  }
+  return PUBLIC_READ_API_PREFIXES.some(
+    (prefix) => pathname === prefix || pathname.startsWith(`${prefix}/`),
+  );
+}
+
 function isPublicPath(pathname: string): boolean {
   if (PUBLIC_PATHS.some((p) => pathname === p || pathname.startsWith(`${p}/`))) {
     return true;
@@ -30,7 +50,7 @@ export async function proxy(request: NextRequest) {
   }
 
   const { pathname, search } = request.nextUrl;
-  if (isPublicPath(pathname)) {
+  if (isPublicPath(pathname) || isPublicCmsRead(request.method, pathname)) {
     return NextResponse.next();
   }
 
