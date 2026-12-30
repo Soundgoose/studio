@@ -8,9 +8,6 @@ export function AdminNavLinks() {
       <Link href="/" className="nav__link">
         Overview
       </Link>
-      <Link href="/broadcasts" className="nav__link">
-        Emails
-      </Link>
       <Link href="/attio" className="nav__link">
         Attio CRM
       </Link>

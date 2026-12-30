@@ -2,7 +2,6 @@ import Link from "next/link";
 import config from "@payload-config";
 import { getPayload } from "payload";
 import { getAttioLists } from "../../lib/attio";
-import { getEmailEnvStatus } from "../../lib/email-config";
 
 export const metadata = {
   title: "Overview | Soundgoose Studio",
@@ -20,34 +19,17 @@ function formatShortDate(iso: string | null | undefined): string {
   });
 }
 
-function broadcastBadgeClass(status: string | null | undefined): string {
-  if (status === "sent") return "sg-badge sg-badge-approved";
-  if (status === "ready") return "sg-badge sg-badge-review";
-  return "sg-badge sg-badge-neutral";
-}
-
-function broadcastLabel(status: string | null | undefined): string {
-  if (status === "sent") return "Sent";
-  if (status === "ready") return "Ready";
-  return "Draft";
-}
-
 async function getOverviewData() {
   try {
     const payload = await getPayload({ config });
     const [
       blogsTotal,
       newslettersTotal,
-      newslettersSent,
       recentBlogs,
       recentNewsletters,
     ] = await Promise.all([
       payload.count({ collection: "posts" }),
       payload.count({ collection: "newsletters" }),
-      payload.count({
-        collection: "newsletters",
-        where: { broadcastStatus: { equals: "sent" } },
-      }),
       payload.find({
         collection: "posts",
         sort: "-updatedAt",
@@ -56,7 +38,7 @@ async function getOverviewData() {
       }),
       payload.find({
         collection: "newsletters",
-        sort: "-issueNumber",
+        sort: "-updatedAt",
         limit: 5,
         draft: true,
       }),
@@ -66,7 +48,6 @@ async function getOverviewData() {
       ok: true as const,
       blogsTotal: blogsTotal.totalDocs,
       newslettersTotal: newslettersTotal.totalDocs,
-      newslettersSent: newslettersSent.totalDocs,
       recentBlogs: recentBlogs.docs,
       recentNewsletters: recentNewsletters.docs,
     };
@@ -75,7 +56,6 @@ async function getOverviewData() {
       ok: false as const,
       blogsTotal: 0,
       newslettersTotal: 0,
-      newslettersSent: 0,
       recentBlogs: [],
       recentNewsletters: [],
     };
@@ -87,7 +67,6 @@ export default async function StudioOverviewPage() {
     getOverviewData(),
     getAttioLists(),
   ]);
-  const email = getEmailEnvStatus();
 
   const attioCountLabel =
     attio.status === "ok"
@@ -107,7 +86,7 @@ export default async function StudioOverviewPage() {
         <div>
           <h1 className="sg-page-title">Overview</h1>
           <p className="sg-page-subtitle">
-            Content, email delivery, and Attio CRM at a glance.
+            Content and Attio CRM at a glance.
           </p>
         </div>
         <div className="sg-actions">
@@ -140,27 +119,7 @@ export default async function StudioOverviewPage() {
           <span className="sg-stat-value">
             {content.ok ? content.newslettersTotal : "—"}
           </span>
-          <span className="sg-stat-meta">
-            {content.ok ? `${content.newslettersSent} sent` : "Edit in Payload →"}
-          </span>
-        </Link>
-
-        <Link href="/broadcasts" className="sg-stat-card">
-          <span className="sg-stat-label">Emails</span>
-          <span className="sg-stat-status">
-            <span
-              className={`sg-badge ${
-                email.canBroadcast
-                  ? "sg-badge-approved"
-                  : email.canTestSend
-                    ? "sg-badge-review"
-                    : "sg-badge-neutral"
-              }`}
-            >
-              {email.providerLabel}
-            </span>
-          </span>
-          <span className="sg-stat-meta">Setup &amp; send →</span>
+          <span className="sg-stat-meta">Edit in Payload →</span>
         </Link>
 
         <Link href="/attio" className="sg-stat-card">
@@ -239,8 +198,8 @@ export default async function StudioOverviewPage() {
         <div className="sg-table-wrap">
           <div className="sg-table-head-bar">
             <strong className="sg-table-title">Recent newsletters</strong>
-            <Link href="/broadcasts" className="sg-card-link">
-              Send email
+            <Link href="/admin/collections/newsletters" className="sg-card-link">
+              Open in Payload
             </Link>
           </div>
           {!content.ok ? (
@@ -263,7 +222,7 @@ export default async function StudioOverviewPage() {
                   <tr>
                     <th>Issue</th>
                     <th>Title</th>
-                    <th>Email</th>
+                    <th>Status</th>
                     <th aria-label="Edit" />
                   </tr>
                 </thead>
@@ -271,12 +230,20 @@ export default async function StudioOverviewPage() {
                   {content.recentNewsletters.map((item) => (
                     <tr key={item.id}>
                       <td className="sg-text-strong">
-                        {item.issueNumber ? `#${item.issueNumber}` : "—"}
+                        {item._status === "published" && item.issueNumber
+                          ? `#${item.issueNumber}`
+                          : "—"}
                       </td>
                       <td>{item.title || "Untitled draft"}</td>
                       <td>
-                        <span className={broadcastBadgeClass(item.broadcastStatus)}>
-                          {broadcastLabel(item.broadcastStatus)}
+                        <span
+                          className={`sg-badge ${
+                            item._status === "published"
+                              ? "sg-badge-approved"
+                              : "sg-badge-neutral"
+                          }`}
+                        >
+                          {item._status === "published" ? "Published" : "Draft"}
                         </span>
                       </td>
                       <td className="sg-nowrap sg-align-right">

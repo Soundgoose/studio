@@ -164,6 +164,10 @@ export interface Post {
   author?: (number | null) | Author;
   categories?: (number | Category)[] | null;
   publishedAt: string;
+  /**
+   * Show this post in the featured hero section on the blog page. Publishing another featured post automatically unfeatures the previous one.
+   */
+  featured?: boolean | null;
   updatedAt: string;
   createdAt: string;
   _status?: ('draft' | 'published') | null;
@@ -296,23 +300,23 @@ export interface Newsletter {
   canonicalCtaUrl?: string | null;
   emailSubject: string;
   /**
-   * Teaser included in the email before the 'Read More on Sound Goose' button.
+   * Teaser copy included in email previews before the 'Read More on Sound Goose' button.
    */
   emailExcerpt: string;
-  broadcastSentAt?: string | null;
-  broadcastResendId?: string | null;
   /**
    * Keep under 160 characters for optimal search display.
    */
   metaDescription?: string | null;
-  issueNumber: number;
+  /**
+   * Internal reference number for published issues (not shown on public pages).
+   */
+  issueNumber?: number | null;
   /**
    * Auto-generated from title if left blank.
    */
   slug: string;
   author?: (number | null) | Author;
   publishedAt: string;
-  broadcastStatus?: ('draft' | 'ready' | 'sent') | null;
   updatedAt: string;
   createdAt: string;
   _status?: ('draft' | 'published') | null;
@@ -454,6 +458,7 @@ export interface PostsSelect<T extends boolean = true> {
   author?: T;
   categories?: T;
   publishedAt?: T;
+  featured?: T;
   updatedAt?: T;
   createdAt?: T;
   _status?: T;
@@ -487,14 +492,11 @@ export interface NewslettersSelect<T extends boolean = true> {
   canonicalCtaUrl?: T;
   emailSubject?: T;
   emailExcerpt?: T;
-  broadcastSentAt?: T;
-  broadcastResendId?: T;
   metaDescription?: T;
   issueNumber?: T;
   slug?: T;
   author?: T;
   publishedAt?: T;
-  broadcastStatus?: T;
   updatedAt?: T;
   createdAt?: T;
   _status?: T;

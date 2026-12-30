@@ -7,7 +7,6 @@ import { ThemeToggle } from "./theme-toggle";
 const NAV_ITEMS = [
   { href: "/", label: "Overview" },
   { href: "/admin", label: "Blogs & Newsletter" },
-  { href: "/broadcasts", label: "Emails" },
   { href: "/attio", label: "Attio CRM" },
 ] as const;
 

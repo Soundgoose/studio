@@ -11,7 +11,38 @@ export const Posts: CollectionConfig = {
   admin: {
     group: "Content",
     useAsTitle: "title",
-    defaultColumns: ["title", "author", "_status", "publishedAt"],
+    defaultColumns: ["title", "author", "featured", "_status", "publishedAt"],
+  },
+  hooks: {
+    afterChange: [
+      async ({ doc, req, context }) => {
+        if (context?.skipUnfeature) return doc;
+        if (doc.featured && doc._status === "published") {
+          const others = await req.payload.find({
+            collection: "posts",
+            where: {
+              and: [
+                { id: { not_equals: doc.id } },
+                { featured: { equals: true } },
+              ],
+            },
+            limit: 50,
+            depth: 0,
+            req,
+          });
+          for (const other of others.docs) {
+            await req.payload.update({
+              collection: "posts",
+              id: other.id,
+              data: { featured: false },
+              context: { skipUnfeature: true },
+              req,
+            });
+          }
+        }
+        return doc;
+      },
+    ],
   },
   access: {
     read: ({ req }) => {
@@ -137,6 +168,17 @@ export const Posts: CollectionConfig = {
         date: {
           pickerAppearance: "dayAndTime",
         },
+      },
+    },
+    {
+      name: "featured",
+      type: "checkbox",
+      label: "Featured",
+      defaultValue: false,
+      admin: {
+        position: "sidebar",
+        description:
+          "Show this post in the featured hero section on the blog page. Publishing another featured post automatically unfeatures the previous one.",
       },
     },
   ],

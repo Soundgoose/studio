@@ -24,6 +24,36 @@ export type AttioEntriesResult =
   | { status: "error"; message: string };
 
 const ATTIO_API_BASE = "https://api.attio.com/v2";
+const ATTIO_CACHE_TTL_MS = 60_000;
+
+interface CacheEntry<T> {
+  value: T;
+  expiresAt: number;
+}
+
+const listsCache = new Map<string, CacheEntry<AttioListsResult>>();
+const entriesCache = new Map<string, CacheEntry<AttioEntriesResult>>();
+
+function getCached<T>(
+  store: Map<string, CacheEntry<T>>,
+  key: string,
+): T | null {
+  const hit = store.get(key);
+  if (!hit) return null;
+  if (Date.now() > hit.expiresAt) {
+    store.delete(key);
+    return null;
+  }
+  return hit.value;
+}
+
+function setCached<T>(
+  store: Map<string, CacheEntry<T>>,
+  key: string,
+  value: T,
+): void {
+  store.set(key, { value, expiresAt: Date.now() + ATTIO_CACHE_TTL_MS });
+}
 
 function getApiKey(): string | null {
   const key = process.env.ATTIO_API_KEY?.trim();
@@ -78,13 +108,17 @@ export async function getAttioLists(): Promise<AttioListsResult> {
   const apiKey = getApiKey();
   if (!apiKey) return { status: "missing_key" };
 
+  const cacheKey = `${apiKey.length}:${apiKey.slice(-6)}:lists`;
+  const cached = getCached(listsCache, cacheKey);
+  if (cached) return cached;
+
   try {
     const res = await fetch(`${ATTIO_API_BASE}/lists`, {
       headers: {
         Authorization: `Bearer ${apiKey}`,
         Accept: "application/json",
       },
-      cache: "no-store",
+      next: { revalidate: 60 },
     });
 
     if (!res.ok) {
@@ -114,7 +148,9 @@ export async function getAttioLists(): Promise<AttioListsResult> {
       };
     });
 
-    return { status: "ok", lists };
+    const result: AttioListsResult = { status: "ok", lists };
+    setCached(listsCache, cacheKey, result);
+    return result;
   } catch (err) {
     return {
       status: "error",
@@ -132,6 +168,10 @@ export async function getAttioListEntries(
 ): Promise<AttioEntriesResult> {
   const apiKey = getApiKey();
   if (!apiKey) return { status: "missing_key" };
+
+  const cacheKey = `${apiKey.length}:${apiKey.slice(-6)}:entries:${listIdOrSlug}:${limit}`;
+  const cached = getCached(entriesCache, cacheKey);
+  if (cached) return cached;
 
   try {
     const res = await fetch(
@@ -185,7 +225,9 @@ export async function getAttioListEntries(
     });
 
     const columns = Array.from(columnSet).slice(0, 6);
-    return { status: "ok", entries, columns };
+    const result: AttioEntriesResult = { status: "ok", entries, columns };
+    setCached(entriesCache, cacheKey, result);
+    return result;
   } catch (err) {
     return {
       status: "error",

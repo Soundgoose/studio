@@ -232,7 +232,7 @@ html[data-theme="dark"] .sg-logo--dark {
 /* Overview Stats & Panels */
 .sg-overview-stats {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 1rem;
   margin-bottom: 1.75rem;
 }

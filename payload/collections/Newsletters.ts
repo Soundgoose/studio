@@ -11,13 +11,7 @@ export const Newsletters: CollectionConfig = {
   admin: {
     group: "Content",
     useAsTitle: "title",
-    defaultColumns: [
-      "issueNumber",
-      "title",
-      "broadcastStatus",
-      "_status",
-      "publishedAt",
-    ],
+    defaultColumns: ["issueNumber", "title", "_status", "publishedAt"],
   },
   access: {
     read: ({ req }) => {
@@ -142,7 +136,7 @@ export const Newsletters: CollectionConfig = {
           ],
         },
         {
-          label: "Email & Broadcast",
+          label: "Email Copy",
           fields: [
             {
               name: "emailSubject",
@@ -157,26 +151,7 @@ export const Newsletters: CollectionConfig = {
               required: true,
               admin: {
                 description:
-                  "Teaser included in the email before the 'Read More on Sound Goose' button.",
-              },
-            },
-            {
-              name: "broadcastSentAt",
-              type: "date",
-              label: "Broadcast Sent At",
-              admin: {
-                readOnly: true,
-                date: {
-                  pickerAppearance: "dayAndTime",
-                },
-              },
-            },
-            {
-              name: "broadcastResendId",
-              type: "text",
-              label: "Resend Broadcast ID",
-              admin: {
-                readOnly: true,
+                  "Teaser copy included in email previews before the 'Read More on Sound Goose' button.",
               },
             },
           ],
@@ -201,11 +176,12 @@ export const Newsletters: CollectionConfig = {
     {
       name: "issueNumber",
       type: "number",
-      required: true,
       min: 1,
       admin: {
         position: "sidebar",
         step: 1,
+        description:
+          "Internal reference number for published issues (not shown on public pages).",
       },
     },
     {
@@ -240,19 +216,6 @@ export const Newsletters: CollectionConfig = {
         date: {
           pickerAppearance: "dayAndTime",
         },
-      },
-    },
-    {
-      name: "broadcastStatus",
-      type: "select",
-      defaultValue: "draft",
-      options: [
-        { label: "Draft", value: "draft" },
-        { label: "Ready to Broadcast", value: "ready" },
-        { label: "Broadcast Sent", value: "sent" },
-      ],
-      admin: {
-        position: "sidebar",
       },
     },
   ],
