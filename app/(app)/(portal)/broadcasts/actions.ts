@@ -46,6 +46,7 @@ async function loadContentItem(
     const doc = await payload.findByID({
       collection: "newsletters",
       id: itemId,
+      draft: true,
     });
     const tldr = Array.isArray(doc.tldr)
       ? doc.tldr.map((entry) => entry.point).filter(Boolean)
@@ -54,8 +55,8 @@ async function loadContentItem(
     return {
       payload,
       id: doc.id,
-      title: doc.title,
-      slug: doc.slug,
+      title: doc.title || "Untitled draft",
+      slug: doc.slug || "",
       issueNumber: doc.issueNumber,
       tldr,
       actionableNextStep: doc.actionableNextStep ?? undefined,
@@ -65,13 +66,14 @@ async function loadContentItem(
   const doc = await payload.findByID({
     collection: "posts",
     id: itemId,
+    draft: true,
   });
 
   return {
     payload,
     id: doc.id,
-    title: doc.title,
-    slug: doc.slug,
+    title: doc.title || "Untitled draft",
+    slug: doc.slug || "",
     issueNumber: undefined,
     tldr: undefined,
     actionableNextStep: undefined,
@@ -97,6 +99,12 @@ export async function sendTestEmail(
 
   try {
     const item = await loadContentItem(input.contentType, input.itemId);
+    if (!item.slug) {
+      return {
+        ok: false,
+        message: "This item needs a slug in Payload before sending a test.",
+      };
+    }
     const html = generateNewsletterEmailHtml({
       contentType: input.contentType,
       issueNumber: item.issueNumber,
@@ -209,6 +217,12 @@ export async function sendBroadcastEmail(
 
   try {
     const item = await loadContentItem(input.contentType, input.itemId);
+    if (!item.slug) {
+      return {
+        ok: false,
+        message: "This item needs a slug in Payload before broadcasting.",
+      };
+    }
     const html = generateNewsletterEmailHtml({
       contentType: input.contentType,
       issueNumber: item.issueNumber,

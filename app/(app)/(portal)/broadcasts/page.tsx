@@ -33,11 +33,13 @@ export default async function EmailsPage() {
         collection: "newsletters",
         sort: "-issueNumber",
         limit: 50,
+        draft: true,
       }),
       payload.find({
         collection: "posts",
         sort: "-updatedAt",
         limit: 50,
+        draft: true,
       }),
     ]);
 
@@ -46,12 +48,14 @@ export default async function EmailsPage() {
       return {
         id: String(item.id),
         contentType: "newsletter",
-        title: item.title,
-        slug: item.slug,
+        title: item.title || "Untitled draft",
+        slug: item.slug || "",
         issueNumber: item.issueNumber,
         subject:
           item.emailSubject ||
-          `Sound Goose Issue #${item.issueNumber}: ${item.title}`,
+          (item.issueNumber
+            ? `Sound Goose Issue #${item.issueNumber}: ${item.title || "Untitled draft"}`
+            : item.title || "Untitled newsletter"),
         excerpt: item.emailExcerpt || "",
         statusLabel: status.label,
         statusTone: status.tone,
@@ -62,9 +66,9 @@ export default async function EmailsPage() {
     blogs = blogRes.docs.map((post) => ({
       id: String(post.id),
       contentType: "blog",
-      title: post.title,
-      slug: post.slug,
-      subject: post.title,
+      title: post.title || "Untitled draft",
+      slug: post.slug || "",
+      subject: post.title || "Untitled draft",
       excerpt: post.excerpt || "",
       statusLabel: post._status === "published" ? "Published" : "Draft",
       statusTone: post._status === "published" ? "approved" : "neutral",

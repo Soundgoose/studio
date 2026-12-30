@@ -52,11 +52,13 @@ async function getOverviewData() {
         collection: "posts",
         sort: "-updatedAt",
         limit: 5,
+        draft: true,
       }),
       payload.find({
         collection: "newsletters",
         sort: "-issueNumber",
         limit: 5,
+        draft: true,
       }),
     ]);
 
@@ -203,7 +205,7 @@ export default async function StudioOverviewPage() {
                 <tbody>
                   {content.recentBlogs.map((post) => (
                     <tr key={post.id}>
-                      <td>{post.title}</td>
+                      <td>{post.title || "Untitled draft"}</td>
                       <td>
                         <span
                           className={`sg-badge ${
@@ -268,8 +270,10 @@ export default async function StudioOverviewPage() {
                 <tbody>
                   {content.recentNewsletters.map((item) => (
                     <tr key={item.id}>
-                      <td className="sg-text-strong">#{item.issueNumber}</td>
-                      <td>{item.title}</td>
+                      <td className="sg-text-strong">
+                        {item.issueNumber ? `#${item.issueNumber}` : "—"}
+                      </td>
+                      <td>{item.title || "Untitled draft"}</td>
                       <td>
                         <span className={broadcastBadgeClass(item.broadcastStatus)}>
                           {broadcastLabel(item.broadcastStatus)}
