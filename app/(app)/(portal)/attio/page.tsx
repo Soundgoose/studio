@@ -4,6 +4,7 @@ import {
   getAttioLists,
   humanizeKey,
 } from "../../../lib/attio";
+import { AttioTable } from "./attio-table";
 
 export const metadata = {
   title: "Attio CRM | Soundgoose Studio",
@@ -12,23 +13,16 @@ export const metadata = {
 export const dynamic = "force-dynamic";
 
 interface AttioPageProps {
-  searchParams: Promise<{ list?: string }>;
-}
-
-function formatDate(iso: string | null): string {
-  if (!iso) return "";
-  const date = new Date(iso);
-  if (Number.isNaN(date.getTime())) return "";
-  return date.toLocaleDateString("en-US", {
-    month: "short",
-    day: "numeric",
-    year: "numeric",
-  });
+  searchParams: Promise<{ list?: string; refresh?: string }>;
 }
 
 export default async function AttioListsPage({ searchParams }: AttioPageProps) {
   const params = await searchParams;
-  const listsResult = await getAttioLists();
+  const bypassCache = params.refresh === "1";
+  const listsResult = await getAttioLists({
+    bypassCache,
+    includeCounts: true,
+  });
 
   if (listsResult.status === "missing_key") {
     return (
@@ -62,8 +56,11 @@ export default async function AttioListsPage({ searchParams }: AttioPageProps) {
                 In Attio, open{" "}
                 <strong>Workspace Settings → Developers → API Keys</strong> and
                 create a token with{" "}
-                <code className="sg-code">list_configuration:read</code> and{" "}
-                <code className="sg-code">list_entry:read</code>.
+                <code className="sg-code">list_configuration:read</code>,{" "}
+                <code className="sg-code">list_entry:read</code>,{" "}
+                <code className="sg-code">record_permission:read</code>,{" "}
+                <code className="sg-code">object_configuration:read</code>, and{" "}
+                <code className="sg-code">user_management:read</code>.
               </li>
               <li>
                 In Vercel, add <code className="sg-code">ATTIO_API_KEY</code> to{" "}
@@ -110,7 +107,7 @@ export default async function AttioListsPage({ searchParams }: AttioPageProps) {
     );
   }
 
-  const { lists } = listsResult;
+  const { lists, counts } = listsResult;
   const preferredSlug = process.env.ATTIO_WAITLIST_LIST_SLUG?.trim();
   const activeList =
     lists.find((l) => l.apiSlug === params.list || l.id === params.list) ||
@@ -119,8 +116,19 @@ export default async function AttioListsPage({ searchParams }: AttioPageProps) {
     null;
 
   const entriesResult = activeList
-    ? await getAttioListEntries(activeList.apiSlug || activeList.id, 50)
+    ? await getAttioListEntries(activeList.apiSlug || activeList.id, {
+        bypassCache,
+      })
     : null;
+
+  const activeSlugOrId = activeList
+    ? activeList.apiSlug || activeList.id
+    : "";
+
+  const totalAcrossLists = Object.values(counts).reduce<number>(
+    (sum, count) => sum + (typeof count === "number" ? count : 0),
+    0,
+  );
 
   return (
     <main className="sg-page">
@@ -128,11 +136,24 @@ export default async function AttioListsPage({ searchParams }: AttioPageProps) {
         <div>
           <h1 className="sg-page-title">Attio CRM</h1>
           <p className="sg-page-subtitle">
-            {lists.length} {lists.length === 1 ? "list" : "lists"} synced from
-            Attio.
+            {lists.length} {lists.length === 1 ? "list" : "lists"}
+            {totalAcrossLists > 0
+              ? ` · ${totalAcrossLists.toLocaleString("en-US")} total entries`
+              : ""}{" "}
+            synced from Attio.
           </p>
         </div>
         <div className="sg-actions">
+          <Link
+            href={
+              activeSlugOrId
+                ? `/attio?list=${encodeURIComponent(activeSlugOrId)}&refresh=1`
+                : "/attio?refresh=1"
+            }
+            className="sg-btn sg-btn-secondary"
+          >
+            Refresh
+          </Link>
           <a
             href="https://app.attio.com"
             target="_blank"
@@ -157,6 +178,7 @@ export default async function AttioListsPage({ searchParams }: AttioPageProps) {
             {lists.map((list) => {
               const isSelected = activeList?.id === list.id;
               const slugOrId = list.apiSlug || list.id;
+              const count = counts[list.id];
               return (
                 <Link
                   key={list.id}
@@ -166,7 +188,14 @@ export default async function AttioListsPage({ searchParams }: AttioPageProps) {
                   }`}
                 >
                   <div>
-                    <h2 className="sg-card-title">{list.name}</h2>
+                    <div className="sg-attio-card-head">
+                      <h2 className="sg-card-title">{list.name}</h2>
+                      {typeof count === "number" && (
+                        <span className="sg-badge sg-badge-approved">
+                          {count.toLocaleString("en-US")}
+                        </span>
+                      )}
+                    </div>
                     <p className="sg-card-body">
                       {list.apiSlug ? (
                         <code className="sg-code">{list.apiSlug}</code>
@@ -200,64 +229,59 @@ export default async function AttioListsPage({ searchParams }: AttioPageProps) {
           )}
 
           {activeList && entriesResult?.status === "ok" && (
-            <section className="sg-table-wrap">
-              <div className="sg-table-head-bar">
-                <div>
-                  <strong className="sg-table-title">{activeList.name}</strong>
-                  {activeList.apiSlug && (
-                    <span className="sg-table-slug">
-                      <code className="sg-code">{activeList.apiSlug}</code>
-                    </span>
-                  )}
-                </div>
-                <span className="sg-badge sg-badge-approved">
-                  {entriesResult.entries.length}{" "}
-                  {entriesResult.entries.length === 1 ? "entry" : "entries"}
-                  {entriesResult.entries.length === 50 ? " (first 50)" : ""}
-                </span>
-              </div>
-
-              {entriesResult.entries.length === 0 ? (
-                <div className="sg-table-empty">No entries yet.</div>
-              ) : (
-                <div className="sg-table-scroll">
-                  <table className="sg-table">
-                    <thead>
-                      <tr>
-                        {entriesResult.columns.length > 0 ? (
-                          entriesResult.columns.map((col) => (
-                            <th key={col}>{humanizeKey(col)}</th>
-                          ))
-                        ) : (
-                          <th>Record ID</th>
-                        )}
-                        <th>Added</th>
-                      </tr>
-                    </thead>
-                    <tbody>
-                      {entriesResult.entries.map((entry) => (
-                        <tr key={entry.entryId}>
-                          {entriesResult.columns.length > 0 ? (
-                            entriesResult.columns.map((col) => (
-                              <td key={col}>{entry.values[col] || "—"}</td>
-                            ))
-                          ) : (
-                            <td>
-                              <code className="sg-code">
-                                {entry.recordId || entry.entryId}
-                              </code>
-                            </td>
-                          )}
-                          <td className="sg-nowrap sg-text-muted">
-                            {formatDate(entry.createdAt) || "—"}
-                          </td>
-                        </tr>
+            <>
+              {entriesResult.missingScopes.length > 0 && (
+                <aside className="sg-attio-notice" role="status">
+                  <div>
+                    <strong>Additional Attio scopes needed for full records</strong>
+                    <p>
+                      All list entries and attributes are loaded below, but your
+                      API key does not have{" "}
+                      {entriesResult.missingScopes.map((scope, idx) => (
+                        <span key={scope}>
+                          {idx > 0 ? ", " : ""}
+                          <code className="sg-code">{scope}</code>
+                        </span>
                       ))}
-                    </tbody>
-                  </table>
-                </div>
+                      . Enable them under{" "}
+                      <strong>
+                        Attio → Workspace Settings → Developers → API Keys →
+                        Scopes
+                      </strong>{" "}
+                      to automatically show{" "}
+                      {entriesResult.parentRecordsStatus === "missing_scopes"
+                        ? "linked People/Company names, emails, phones, and domains"
+                        : ""}
+                      {entriesResult.parentRecordsStatus === "missing_scopes" &&
+                      entriesResult.workspaceMembersStatus === "missing_scopes"
+                        ? " plus "
+                        : ""}
+                      {entriesResult.workspaceMembersStatus === "missing_scopes"
+                        ? "workspace member names for Owner/Added by"
+                        : ""}
+                      .
+                    </p>
+                  </div>
+                  <a
+                    href="https://app.attio.com"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="sg-btn sg-btn-secondary sg-btn-sm"
+                  >
+                    Manage key
+                  </a>
+                </aside>
               )}
-            </section>
+
+              <AttioTable
+                listName={activeList.name}
+                listSlug={activeList.apiSlug || activeList.id}
+                entries={entriesResult.entries}
+                columns={entriesResult.columns}
+                totalEntries={entriesResult.totalEntries}
+                truncated={entriesResult.truncated}
+              />
+            </>
           )}
         </>
       )}
